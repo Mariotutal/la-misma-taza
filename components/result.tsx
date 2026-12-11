@@ -1,10 +1,13 @@
+import type { CSSProperties } from "react";
 import { bodies, methods, notes, type Result } from "@/lib/tasting";
+import { rippleMs } from "./cup";
 
-export function RevealResult({ result }: { result: Result }) {
+export function RevealResult({ result, animate = false }: { result: Result; animate?: boolean }) {
   const { ballots, body, bodyCounts, coffee, flavors, predictionOutcome, viewerPrediction } = result;
   const top = flavors[0].count;
   return (
-    <div className="result" aria-label="Resultados de la cata">
+    <div className={animate ? "result result-animated" : "result"} aria-label="Resultados de la cata"
+      style={{ "--reveal-wait": rippleMs[body] + "ms" } as CSSProperties}>
       <div className="result-header">
         <p className="kicker">La mesa habló</p>
         <h1>Así supo la taza.</h1>

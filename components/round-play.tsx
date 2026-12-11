@@ -16,12 +16,18 @@ export function RoundPlay({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
   const [showLink, setShowLink] = useState(false);
   const [invite, setInvite] = useState("");
+  const [animateReveal, setAnimateReveal] = useState(false);
   const inFlight = useRef(false);
   const notFound = useRef(false);
   const revealed = useRef(false);
+  const sawOpen = useRef(false);
 
   const apply = useCallback((next: Round) => {
-    if (next.phase === "revealed") revealed.current = true;
+    if (next.phase === "open" && !revealed.current) sawOpen.current = true;
+    if (next.phase === "revealed" && !revealed.current) {
+      revealed.current = true;
+      setAnimateReveal(sawOpen.current);
+    }
     setRound((previous) => {
       if (previous?.phase === "revealed") return previous;
       if (previous && next.phase === "open") {
@@ -99,7 +105,7 @@ export function RoundPlay({ id }: { id: string }) {
   return (
     <Shell>
       <div className="play-layout">
-        <Cup result={round?.phase === "revealed" ? round.result : undefined} />
+        <Cup result={round?.phase === "revealed" ? round.result : undefined} animate={animateReveal} />
         <div className="play-content">
           {!round ? (
             <div className="state" aria-live="polite">
@@ -107,7 +113,7 @@ export function RoundPlay({ id }: { id: string }) {
               <h1>{error || (offline ? "Reconectando con la mesa…" : "Abriendo la ronda…")}</h1>
             </div>
           ) : round.phase === "revealed" ? (
-            <RevealResult result={round.result} />
+            <RevealResult result={round.result} animate={animateReveal} />
           ) : (
             <>
               {offline && <p className="connection" role="status">Conexión interrumpida. Reintentando…</p>}
