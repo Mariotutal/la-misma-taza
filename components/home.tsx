@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Cup } from "./cup";
 import { Shell } from "./shell";
+import { useStageFocus } from "./use-stage-focus";
 import { methods, type Method } from "@/lib/tasting";
 
 export function Home() {
@@ -13,6 +14,14 @@ export function Home() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+  const { target: createButton, requestedStage } = useStageFocus<HTMLButtonElement>(creating ? "setup" : "home");
+
+  function cancel() {
+    requestedStage.current = "home";
+    setError("");
+    setMethod("filtrado");
+    setCreating(false);
+  }
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +53,7 @@ export function Home() {
           <p className="intro">Probá el café, elegí qué sentiste y compará tus notas con las de tu mesa.</p>
           {!creating ? (
             <div className="actions">
-              <button className="primary" onClick={() => setCreating(true)}>Crear una ronda <span aria-hidden="true">→</span></button>
+              <button ref={createButton} className="primary" onClick={() => setCreating(true)}>Crear una ronda <span aria-hidden="true">→</span></button>
               <Link className="secondary" href="/ejemplo">Probar una ronda de ejemplo</Link>
             </div>
           ) : (
@@ -68,7 +77,10 @@ export function Home() {
                 <textarea name="roasterNotes" placeholder="Ej. Cacao y mandarina" maxLength={240} rows={2} />
               </label>
               {error && <p className="error" role="alert">{error}</p>}
-              <button className="primary" disabled={pending}>{pending ? "Creando…" : "Abrir la ronda"}</button>
+              <div className="setup-actions">
+                <button className="primary" disabled={pending}>{pending ? "Creando…" : "Abrir la ronda"}</button>
+                <button type="button" className="secondary" disabled={pending} onClick={cancel}>Cancelar</button>
+              </div>
             </form>
           )}
         </div>

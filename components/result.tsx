@@ -1,29 +1,47 @@
-import type { CSSProperties } from "react";
+import type { Ref } from "react";
 import { bodies, methods, notes, type Result } from "@/lib/tasting";
-import { rippleMs } from "./cup";
 
-export function RevealResult({ result, animate = false }: { result: Result; animate?: boolean }) {
+export function RevealResult({ result, animate = false, headingRef }: {
+  result: Result;
+  animate?: boolean;
+  headingRef?: Ref<HTMLHeadingElement>;
+}) {
   const { ballots, body, bodyCounts, coffee, flavors, predictionOutcome, viewerPrediction } = result;
-  const top = flavors[0].count;
+  const tasted = flavors.filter(({ count }) => count > 0);
+  const unvoted = flavors.filter(({ count }) => count === 0);
   return (
-    <div className={animate ? "result result-animated" : "result"} aria-label="Resultados de la cata"
-      style={{ "--reveal-wait": rippleMs[body] + "ms" } as CSSProperties}>
+    <div className={animate ? "result result-animated" : "result"} aria-label="Resultados de la cata">
       <div className="result-header">
         <p className="kicker">La mesa habló</p>
-        <h1>Así supo la taza.</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Así supo la taza.</h1>
         <p className="hint">{ballots.length} {ballots.length === 1 ? "catador" : "catadores"}</p>
       </div>
+      <section className="result-section coffee-details">
+        <p className="kicker">El café de hoy</p>
+        <h2>{coffee.origin}</h2>
+        <p>{methods[coffee.method]}</p>
+        {coffee.roasterNotes && <p className="hint">Notas del tostador · {coffee.roasterNotes}</p>}
+      </section>
       <section className="result-section">
         <h2>Notas más elegidas</h2>
-        {!top && <p>No hubo una nota ganadora.</p>}
-        <ul className="tally">
-          {flavors.map(({ note, count }) => (
-            <li key={note} data-note={note}>
-              <div className="tally-label"><span>{notes[note]}</span><span>{count} {count === 1 ? "persona" : "personas"}</span></div>
-              <div className="bar" aria-hidden="true"><span style={{ width: (count / ballots.length * 100) + "%" }} /></div>
-            </li>
-          ))}
-        </ul>
+        {tasted.length ? (
+          <>
+            <ul className="tally">
+              {tasted.map(({ note, count }) => (
+                <li key={note} data-note={note}>
+                  <div className="tally-label"><span>{notes[note]}</span><span>{count} {count === 1 ? "persona" : "personas"}</span></div>
+                  <div className="bar" aria-hidden="true"><span style={{ width: (count / ballots.length * 100) + "%" }} /></div>
+                </li>
+              ))}
+            </ul>
+            {unvoted.length > 0 && (
+              <details className="unvoted">
+                <summary>Notas sin votos ({unvoted.length})</summary>
+                <p className="hint">{unvoted.map(({ note }) => notes[note]).join(" · ")}</p>
+              </details>
+            )}
+          </>
+        ) : <p>No hubo una nota ganadora.</p>}
       </section>
       <section className="result-section">
         <h2>El cuerpo de la taza</h2>
@@ -45,12 +63,6 @@ export function RevealResult({ result, animate = false }: { result: Result; anim
               ? ballot.notes.map((note) => notes[note]).join(" · ") : "Sin nota distinguida"} <small> / {bodies[ballot.body]}</small></span></li>
           ))}
         </ul>
-      </section>
-      <section className="result-section coffee-details">
-        <p className="kicker">El café de hoy</p>
-        <h2>{coffee.origin}</h2>
-        <p>{methods[coffee.method]}</p>
-        {coffee.roasterNotes && <p className="hint">Notas del tostador · {coffee.roasterNotes}</p>}
       </section>
     </div>
   );

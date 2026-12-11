@@ -6,6 +6,7 @@ import { BallotForm } from "./ballot";
 import { Cup } from "./cup";
 import { RevealResult } from "./result";
 import { Shell } from "./shell";
+import { useStageFocus } from "./use-stage-focus";
 import { readBallot, tally, type Ballot, type Coffee, type Picks } from "@/lib/tasting";
 
 const sample: Picks[] = [
@@ -44,35 +45,51 @@ export function ExampleRound() {
 
   const ballots = state ? [...sample, state.ballot] : sample;
   const result = state?.revealed ? tally(coffee, ballots, state.ballot.prediction) : undefined;
+  const stage = result ? "result" : state ? "waiting" : "open";
+  const { target: heading, requestedStage } = useStageFocus(stage);
 
   return (
     <Shell>
+      <p className="sr-only" role="status" aria-atomic="true">
+        {stage === "waiting" ? ballots.length + " votos recibidos." : ""}
+      </p>
       <div className="play-layout">
         <Cup result={result} animate={animateReveal} />
         <div className="play-content">
           <p className="example-label">Ronda de ejemplo · votos simulados</p>
           {result ? (
             <>
-              <RevealResult result={result} animate={animateReveal} />
+              <RevealResult result={result} animate={animateReveal} headingRef={heading} />
               <div className="actions">
-                <button className="secondary" onClick={() => { setAnimateReveal(false); update(null); }}>Volver a probar</button>
+                <button className="secondary" onClick={() => {
+                  requestedStage.current = "open";
+                  setAnimateReveal(false);
+                  update(null);
+                }}>Volver a probar</button>
                 <Link className="primary" href="/">Crear una ronda real</Link>
               </div>
             </>
           ) : state ? (
             <div className="state">
               <p className="kicker">Tu voto está listo</p>
-              <h1>Tu voto se sumó a la mesa.</h1>
-              <p className="vote-count" role="status">{ballots.length} votos recibidos</p>
+              <h1 ref={heading} tabIndex={-1}>Tu voto se sumó a la mesa.</h1>
+              <p className="vote-count">{ballots.length} votos recibidos</p>
               <div className="actions">
-                <button className="primary" onClick={() => { setAnimateReveal(true); update({ ...state, revealed: true }); }}>Revelar</button>
+                <button className="primary" onClick={() => {
+                  requestedStage.current = "result";
+                  setAnimateReveal(true);
+                  update({ ...state, revealed: true });
+                }}>Revelar</button>
               </div>
             </div>
           ) : (
             <>
-              <h1>Probá la taza.</h1>
+              <h1 ref={heading} tabIndex={-1}>Probá la taza.</h1>
               <p className="vote-count">Ya hay {sample.length} votos de ejemplo. El tuyo cambia el resultado.</p>
-              <BallotForm pending={false} onVote={(ballot) => update({ ballot, revealed: false })} />
+              <BallotForm pending={false} onVote={(ballot) => {
+                requestedStage.current = "waiting";
+                update({ ballot, revealed: false });
+              }} />
             </>
           )}
         </div>

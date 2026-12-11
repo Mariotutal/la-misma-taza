@@ -5,6 +5,7 @@ import { BallotForm } from "./ballot";
 import { Cup } from "./cup";
 import { RevealResult } from "./result";
 import { Shell } from "./shell";
+import { useStageFocus } from "./use-stage-focus";
 import type { Ballot, Round } from "@/lib/tasting";
 
 export function RoundPlay({ id }: { id: string }) {
@@ -17,16 +18,24 @@ export function RoundPlay({ id }: { id: string }) {
   const [showLink, setShowLink] = useState(false);
   const [invite, setInvite] = useState("");
   const [animateReveal, setAnimateReveal] = useState(false);
+  const [notice, setNotice] = useState("");
   const inFlight = useRef(false);
   const notFound = useRef(false);
   const revealed = useRef(false);
   const sawOpen = useRef(false);
+  const closed = round?.phase === "revealed";
+  const { target: heading, requestedStage } = useStageFocus(closed ? "result" : round?.hasVoted ? "waiting" : "open");
 
   const apply = useCallback((next: Round) => {
     if (next.phase === "open" && !revealed.current) sawOpen.current = true;
     if (next.phase === "revealed" && !revealed.current) {
       revealed.current = true;
       setAnimateReveal(sawOpen.current);
+      if (sawOpen.current && requestedStage.current !== "result") {
+        // Transfer focus only if the element being replaced already had it.
+        requestedStage.current = heading.current && document.activeElement === heading.current ? "result" : null;
+        setNotice("La cata fue revelada. Los resultados ya están disponibles.");
+      }
     }
     setRound((previous) => {
       if (previous?.phase === "revealed") return previous;
@@ -35,7 +44,7 @@ export function RoundPlay({ id }: { id: string }) {
       }
       return next;
     });
-  }, []);
+  }, [heading, requestedStage]);
 
   const poll = useCallback(async () => {
     if (inFlight.current || revealed.current || notFound.current) return;
@@ -58,7 +67,6 @@ export function RoundPlay({ id }: { id: string }) {
     }
   }, [apply, endpoint]);
 
-  const closed = round?.phase === "revealed";
   useEffect(() => {
     if (closed) return;
     const online = () => { void poll(); };
@@ -75,8 +83,10 @@ export function RoundPlay({ id }: { id: string }) {
   }, [closed, poll]);
 
   async function act(operation: "votes" | "reveal", ballot?: Ballot) {
+    requestedStage.current = operation === "reveal" ? "result" : "waiting";
     setPending(true);
     setError("");
+    setNotice("");
     try {
       const response = await fetch(endpoint + "/" + operation, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ballot ?? {}),
@@ -84,9 +94,15 @@ export function RoundPlay({ id }: { id: string }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (operation === "reveal") apply(data);
-      else setRound((previous) => previous?.phase === "open" ? { ...previous, hasVoted: true } : previous);
+      else if (!revealed.current) {
+        setRound((previous) => previous?.phase === "open" ? { ...previous, hasVoted: true } : previous);
+        setNotice("Tu voto quedó guardado.");
+      }
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "No se pudo guardar. Volvé a intentar.");
+      requestedStage.current = null;
+      const message = problem instanceof Error ? problem.message : "No se pudo guardar. Volvé a intentar.";
+      setError(message);
+      if (revealed.current) setNotice(message);
       void poll();
     } finally {
       setPending(false);
@@ -96,14 +112,20 @@ export function RoundPlay({ id }: { id: string }) {
   async function copy() {
     const url = window.location.origin + "/ronda/" + id;
     setInvite(url);
+    setNotice("");
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-    } catch { setShowLink(true); }
+      setNotice("Enlace de invitación copiado.");
+    } catch {
+      setShowLink(true);
+      setNotice("El enlace de invitación está disponible para copiarlo manualmente.");
+    }
   }
 
   return (
     <Shell>
+      <p className="sr-only" role="status" aria-atomic="true">{notice}</p>
       <div className="play-layout">
         <Cup result={round?.phase === "revealed" ? round.result : undefined} animate={animateReveal} />
         <div className="play-content">
@@ -113,7 +135,7 @@ export function RoundPlay({ id }: { id: string }) {
               <h1>{error || (offline ? "Reconectando con la mesa…" : "Abriendo la ronda…")}</h1>
             </div>
           ) : round.phase === "revealed" ? (
-            <RevealResult result={round.result} animate={animateReveal} />
+            <RevealResult result={round.result} animate={animateReveal} headingRef={heading} />
           ) : (
             <>
               {offline && <p className="connection" role="status">Conexión interrumpida. Reintentando…</p>}
@@ -134,7 +156,7 @@ export function RoundPlay({ id }: { id: string }) {
               ) : round.hasVoted ? (
                 <div className="state">
                   <p className="kicker">Tu voto está listo</p>
-                  <h1>Esperando la revelación</h1>
+                  <h1 ref={heading} tabIndex={-1}>Esperando la revelación</h1>
                   <p className="hint">El resultado aparecerá aquí cuando el anfitrión revele la taza.</p>
                 </div>
               ) : (

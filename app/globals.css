@@ -5,6 +5,7 @@
   --ink: #28201b;
   --muted: #6b5749;
   --line: #c7b69b;
+  --field-border: #968169;
   --red: #9d382d;
   --red-dark: #7e2a20;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -17,10 +18,12 @@ a { color: inherit; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .54; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible,
+summary:focus-visible, h1[tabindex="-1"]:focus-visible {
   outline: 3px solid var(--red-dark);
   outline-offset: 4px;
 }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 p, h1, h2, figure, ul { margin: 0; }
 p { line-height: 1.58; }
 h1, h2 { font-family: var(--display); font-weight: 700; }
@@ -107,10 +110,11 @@ h2 { font-size: 1.72rem; line-height: 1.02; }
 .espresso .cup-liquid { background: radial-gradient(ellipse, #472819 46%, #a4703f 48% 52%, #412518 55% 69%, #4e2919 70%); }
 .setup-card, .state { padding: clamp(17px, 3vw, 28px); border: 1px solid var(--line); border-top: 3px solid var(--ink); background: var(--sheet); }
 .setup-card { margin-top: 24px; display: grid; gap: 15px; }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .input-label { display: block; font-size: .92rem; font-weight: 680; }
 .input-label input, .input-label textarea, .share-link {
-  width: 100%; min-height: 45px; margin-top: 7px; padding: 10px 12px; border: 1px solid var(--line);
-  border-radius: 2px; background: #fffdf7; color: var(--ink); font-weight: 450;
+  width: 100%; min-height: 45px; margin-top: 7px; padding: 10px 12px; border: 1px solid var(--field-border);
+  border-radius: 2px; background: #fffdf7; color: var(--ink); font-size: 1rem; font-weight: 450;
 }
 .input-label textarea { resize: vertical; }
 .optional, .hint { color: var(--muted); font-weight: 450; }
@@ -150,7 +154,7 @@ legend { display: block; margin-bottom: 8px; font: 700 1.34rem/1.1 var(--display
 .connection { color: #77521e; font-size: .86rem; margin-bottom: 13px; }
 .result-header { margin-bottom: 21px; }
 .result-header .hint { margin-top: 9px; font-family: var(--mono); }
-.result-animated > .result-section { animation: reveal-tally .3s ease var(--reveal-wait) both; }
+.result-animated > .result-section { animation: reveal-tally .25s ease both; }
 @keyframes reveal-tally { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .result-section { border-top: 1px solid var(--line); padding: 17px 0; }
 .result-section h2 { margin-bottom: 9px; }
@@ -161,10 +165,13 @@ legend { display: block; margin-bottom: 8px; font: 700 1.34rem/1.1 var(--display
 .tally-label span:last-child { color: var(--muted); font: 650 .77rem/1.4 var(--mono); }
 .bar { height: 7px; background: #e5d7bf; overflow: hidden; }
 .bar span { height: 100%; display: block; background: var(--note); }
+.unvoted { margin-top: 4px; }
+.unvoted summary { cursor: pointer; padding: 12px 0; font-size: .88rem; font-weight: 650; }
+.unvoted p { margin-bottom: 4px; }
 .tasters > li { display: grid; grid-template-columns: minmax(74px, .34fr) 1fr; gap: 9px; padding: 7px 0; font-size: .86rem; }
 .tasters small { color: var(--muted); }
 .prediction { color: var(--red-dark); }
-.coffee-details { background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--red); margin-top: 7px; padding: 16px 19px; overflow-wrap: anywhere; }
+.coffee-details { background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--red); margin-bottom: 15px; padding: 16px 19px; overflow-wrap: anywhere; }
 .coffee-details .kicker { margin-bottom: 5px; }
 @media (max-width: 740px) {
   .site-header { min-height: 64px; }
@@ -176,8 +183,8 @@ legend { display: block; margin-bottom: 8px; font: 700 1.34rem/1.1 var(--display
   .hero-content, .play-content, .hero .cup-stage { width: 100%; }
   .hero-question { font-size: clamp(3.2rem, 12.5vw, 5.8rem); }
   .hero-premise { margin-bottom: 10px; }
-  .play-layout .cup-stage { position: relative; top: 0; width: 100%; aspect-ratio: 1.47; }
-  .play-layout:has(.result) .cup-stage { aspect-ratio: 1.24; }
+  .play-layout .cup-stage { position: relative; top: 0; width: 100%; aspect-ratio: 1.8; }
+  .play-layout:has(.result) .cup-stage { aspect-ratio: 1.6; }
   .play-layout .cup-illustration { width: 55%; left: 22%; top: 2%; }
   .intro, .actions { margin-top: 17px; }
 }
