@@ -15,7 +15,10 @@ export function BallotForm({ onVote, pending, error }: {
 
   function pick(note: Note) {
     setNone(false);
-    setPicks((current) => current.includes(note) ? current.filter((value) => value !== note) : [...current, note]);
+    setPicks((current) => {
+      if (current.includes(note)) return current.filter((value) => value !== note);
+      return current.length === 2 ? current : [...current, note];
+    });
   }
 
   function submit(event: FormEvent) {

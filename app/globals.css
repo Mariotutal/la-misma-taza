@@ -74,6 +74,7 @@ h2 { font-size: 1.5rem; line-height: 1.18; letter-spacing: -.02em; }
 .play-layout { grid-template-columns: .88fr 1.12fr; align-items: start; padding-top: clamp(27px, 5vw, 67px); }
 .play-layout .cup-stage { position: sticky; top: 23px; }
 .play-content { min-width: 0; }
+.example-label { display: inline-block; padding: 6px 11px; border-radius: 9px; background: #f0d7c1; color: #762f1d; font-size: .79rem; font-weight: 700; margin-bottom: 14px; }
 .play-content h1 { font-size: clamp(2.25rem, 4.2vw, 4.15rem); }
 .state .hint, .vote-count { margin-top: 14px; }
 .vote-count { font-size: 1.12rem; }

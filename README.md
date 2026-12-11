@@ -2,6 +2,8 @@
 
 Cata a ciegas en español. Un anfitrión abre la ronda, comparte el enlace y revela la taza después de recibir votos.
 
+La ronda de ejemplo usa cuatro votos simulados y agrega el voto del visitante en su navegador. La cata real guarda los votos en Supabase.
+
 ## Arranque local
 
 1. Ejecutá `npm ci`.

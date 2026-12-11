@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Cup } from "./cup";
@@ -42,6 +43,7 @@ export function Home() {
           {!creating ? (
             <div className="actions">
               <button className="primary" onClick={() => setCreating(true)}>Crear una ronda <span aria-hidden="true">↗</span></button>
+              <Link className="secondary" href="/ejemplo">Probar una ronda de ejemplo</Link>
             </div>
           ) : (
             <form className="setup-card" onSubmit={create}>
