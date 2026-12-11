@@ -33,7 +33,7 @@ export function BallotForm({ onVote, pending, error }: {
         <p className="hint">Elegí hasta dos notas.</p>
         <div className="choices">
           {noteKeys.map((note) => (
-            <button key={note} type="button" className="choice" aria-pressed={picks.includes(note)}
+            <button key={note} type="button" className="choice" data-note={note} aria-pressed={picks.includes(note)}
               disabled={picks.length === 2 && !picks.includes(note)} onClick={() => pick(note)}>{notes[note]}</button>
           ))}
           <button type="button" className="choice" aria-pressed={none}
@@ -53,7 +53,7 @@ export function BallotForm({ onVote, pending, error }: {
         <legend>¿Cuál será la nota más elegida?</legend>
         <div className="choices">
           {noteKeys.map((note) => (
-            <button key={note} type="button" className="choice" aria-pressed={prediction === note}
+            <button key={note} type="button" className="choice" data-note={note} aria-pressed={prediction === note}
               onClick={() => setPrediction(note)}>{notes[note]}</button>
           ))}
         </div>

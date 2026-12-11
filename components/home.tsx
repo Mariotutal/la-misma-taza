@@ -35,14 +35,16 @@ export function Home() {
 
   return (
     <Shell>
-      <div className="home hero">
+      <div className="hero">
         <div className="hero-content">
-          <p className="kicker">Una cata a ciegas</p>
-          <h1>Si todos tomamos el mismo café, <em>¿a todos nos sabe igual?</em></h1>
-          <p className="intro">Probá la taza, elegí qué sentiste y descubrí cómo la probó tu mesa.</p>
+          <h1 className="hero-title">
+            <span className="hero-premise">Si todos tomamos el mismo café,</span>{" "}
+            <span className="hero-question">¿A todos <em>nos sabe igual?</em></span>
+          </h1>
+          <p className="intro">Probá el café, elegí qué sentiste y compará tus notas con las de tu mesa.</p>
           {!creating ? (
             <div className="actions">
-              <button className="primary" onClick={() => setCreating(true)}>Crear una ronda <span aria-hidden="true">↗</span></button>
+              <button className="primary" onClick={() => setCreating(true)}>Crear una ronda <span aria-hidden="true">→</span></button>
               <Link className="secondary" href="/ejemplo">Probar una ronda de ejemplo</Link>
             </div>
           ) : (

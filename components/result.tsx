@@ -18,7 +18,7 @@ export function RevealResult({ result, animate = false }: { result: Result; anim
         {!top && <p>No hubo una nota ganadora.</p>}
         <ul className="tally">
           {flavors.map(({ note, count }) => (
-            <li key={note}>
+            <li key={note} data-note={note}>
               <div className="tally-label"><span>{notes[note]}</span><span>{count} {count === 1 ? "persona" : "personas"}</span></div>
               <div className="bar" aria-hidden="true"><span style={{ width: (count / ballots.length * 100) + "%" }} /></div>
             </li>
