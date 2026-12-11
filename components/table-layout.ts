@@ -41,8 +41,8 @@ export const notePositions = {
 export const boardNotes = Object.keys(notePositions) as Note[];
 
 export const bodyPositions = { ligero: [-2.3, 0, .9], "con-cuerpo": [2.3, 0, 1.2] } as const;
-export const revealStartX = -1.38;
-const revealRowWidth = 2.15;
+export const revealStartX = -1.16;
+const revealRowWidth = 1.93;
 
 export function sceneMinimumWidth(stage: TableStage) {
   return stage === "reveal" ? 9.4 : minimumWidth;

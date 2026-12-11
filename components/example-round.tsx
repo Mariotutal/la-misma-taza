@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { NoteGuide } from "./note-guide";
 import { PlaySurface } from "./play-surface";
 import { Shell } from "./shell";
 import { useStageFocus } from "./use-stage-focus";
@@ -54,7 +55,7 @@ export function ExampleRound() {
 
   return (
     <Shell example>
-      <PlaySurface key={attempt} result={result} heading={heading} voteCount={ballots.length} simulated={sample.length}
+      <PlaySurface key={attempt} result={result} heading={heading} voteCount={ballots.length} simulated={sample.length} sharePath="/ejemplo"
         bagStatus={state?.bagRevealed ? "revealed" : "hidden"}
         bagAction={state?.revealed ? { onReveal: () => update({ ...state, bagRevealed: true }) } : undefined}
         play={state ? undefined : {
@@ -74,15 +75,18 @@ export function ExampleRound() {
             }}>Revelar votos <span className="arrow" aria-hidden="true" /></button>
           </header>
         )}
-        after={result && (
-          <div className="result-actions content-width">
-            <button className="secondary" onClick={() => {
-              requestedStage.current = "open";
-              setAttempt((value) => value + 1);
-              update(null);
-            }}>Volver a probar</button>
-            <Link className="primary" href="/?crear=1">Crear una ronda real <span className="arrow" aria-hidden="true" /></Link>
-          </div>
+        after={result && state && (
+          <>
+            <NoteGuide picks={state.ballot.notes} />
+            <div className="result-actions content-width">
+              <button className="secondary" onClick={() => {
+                requestedStage.current = "open";
+                setAttempt((value) => value + 1);
+                update(null);
+              }}>Volver a probar</button>
+              <Link className="primary" href="/?crear=1">Crear una ronda real <span className="arrow" aria-hidden="true" /></Link>
+            </div>
+          </>
         )}
       />
     </Shell>

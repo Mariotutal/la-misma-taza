@@ -13,6 +13,7 @@ type SyncPhase = "loading" | "open" | "bag" | "done";
 
 export function RoundPlay({ id }: { id: string }) {
   const endpoint = "/api/rounds/" + id;
+  const sharePath = "/ronda/" + id;
   const [round, setRound] = useState<Round | null>(null);
   const [error, setError] = useState<RoundError | null>(null);
   const [offline, setOffline] = useState(false);
@@ -29,8 +30,8 @@ export function RoundPlay({ id }: { id: string }) {
   const { target: heading, requestedStage } = useStageFocus(closed ? "result" : round?.hasVoted ? "waiting" : "open");
 
   useEffect(() => {
-    setInvite(new URL("/ronda/" + id, window.location.origin).href);
-  }, [id]);
+    setInvite(new URL(sharePath, window.location.origin).href);
+  }, [sharePath]);
 
   const applyRound = useCallback((next: Round) => {
     // Once votes are visible, only a bag update may change the result.
@@ -153,7 +154,7 @@ export function RoundPlay({ id }: { id: string }) {
       <p className="sr-only" role="status" aria-atomic="true">{notice}</p>
       {offline && round && !pollComplete && <p className="connection content-width" role="status">Conexión interrumpida. Reintentando…</p>}
       {round && error?.operation === "load" && <p className="connection content-width" role="alert">{error.message}</p>}
-      <PlaySurface heading={heading} voteCount={round?.voteCount}
+      <PlaySurface heading={heading} voteCount={round?.voteCount} sharePath={sharePath}
         result={round?.phase === "revealed" ? round.result : undefined}
         bagStatus={round?.phase === "revealed" ? round.bagStatus : "none"}
         bagAction={round?.phase === "revealed" && round.isHost ? {

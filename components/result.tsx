@@ -1,40 +1,51 @@
 import type { CSSProperties, Ref } from "react";
-import { bodies, methods, notes, type BagStatus, type Result } from "@/lib/tasting";
+import { bodies, leadingFlavors, methods, notes, type BagStatus, type Result } from "@/lib/tasting";
 import { chipHeight, projectTablePoint, revealRanks, revealStartX } from "./table-layout";
+import { ResultShare } from "./result-share";
 import { useStageFocus } from "./use-stage-focus";
 
 export function RevealSummary({ result, headingRef }: { result: Result; headingRef?: Ref<HTMLHeadingElement> }) {
-  const { ballots, flavors, predictionOutcome, viewerPrediction } = result;
-  const leaders = flavors.filter(({ count }) => count > 0 && count === flavors[0].count);
+  const leaders = leadingFlavors(result.flavors);
   const winner = new Intl.ListFormat("es").format(leaders.map(({ note }) => notes[note]));
   return (
     <header className="reveal-head content-width">
       <h1 ref={headingRef} tabIndex={-1}>
-        {predictionOutcome === "correcta" && "¡Acertaste! "}
         {leaders.length === 0 ? "Nadie marcó una ficha." : (
           <>
-            {leaders.length === 1 ? "La ficha más marcada fue " : "Hubo empate entre "}
-            <strong className="reveal-winner" data-note={leaders.length === 1 ? leaders[0].note : undefined}>{winner}</strong>.
+            {leaders.length > 1 && "Hubo empate entre "}
+            <strong className="reveal-winner" data-note={leaders.length === 1 ? leaders[0].note : undefined}>{winner}</strong>
+            {leaders.length === 1 ? " fue la más marcada." : "."}
           </>
         )}
       </h1>
-      <p className="hint">
-        {ballots.length} {ballots.length === 1 ? "persona votó" : "personas votaron"}
-        {viewerPrediction && predictionOutcome !== "correcta" && " · Tu predicción: " + notes[viewerPrediction]}
-      </p>
+    </header>
+  );
+}
+
+export function RevealBoardHeading({ total }: { total: number }) {
+  return (
+    <header className="reveal-board-head content-width">
+      <h2 id="reveal-board-title">Lo que marcó la mesa</h2>
+      <p className="reveal-people"><strong>{total}</strong> {total === 1 ? "persona" : "personas"}</p>
+      <p className="sr-only" id="reveal-board-help">Cada persona podía marcar hasta dos fichas.</p>
     </header>
   );
 }
 
 export function RevealCounts({ result }: { result: Result }) {
+  const total = result.ballots.length;
   return (
-    <ul className="reveal-counts" aria-label="Recuento de notas de la mesa">
+    <ul className="reveal-counts" aria-label="Recuento de notas de la mesa" aria-describedby="reveal-board-help">
       {revealRanks(result).map(({ note, count, z }) => {
         const { y } = projectTablePoint("reveal", revealStartX, chipHeight, z);
+        const label = note === "empty" ? "Sin ficha" : notes[note];
         return (
           <li key={note} data-note={note} style={{ "--row-y": y } as CSSProperties}>
-            <span>{note === "empty" ? "Sin ficha" : notes[note]}</span>
-            <strong>{count}<span className="sr-only"> {count === 1 ? "persona" : "personas"}</span></strong>
+            <span className="reveal-note">{label}</span>
+            <strong className="reveal-number">
+              <span aria-hidden="true">{count}</span>
+              <span className="sr-only">{count} de {total} {total === 1 ? "persona" : "personas"}</span>
+            </strong>
           </li>
         );
       })}
@@ -44,41 +55,58 @@ export function RevealCounts({ result }: { result: Result }) {
 
 export type BagAction = { onReveal: () => void; pending?: boolean; error?: string };
 
+function PredictionPanel({ result }: { result: Result }) {
+  const { viewerPrediction, predictionOutcome, flavors, ballots } = result;
+  if (!viewerPrediction) return null;
+  const count = flavors.find(({ note }) => note === viewerPrediction)?.count ?? 0;
+  return (
+    <section className="prediction-panel" aria-labelledby="prediction-title">
+      <h2 id="prediction-title">Tu predicción</h2>
+      <p className="prediction-note" data-note={viewerPrediction}>{notes[viewerPrediction]}</p>
+      <div className="prediction-feedback">
+        <p>{count} de {ballots.length} {count === 1 ? "la marcó" : "la marcaron"}</p>
+        {predictionOutcome === "correcta" && <strong>¡Acertaste!</strong>}
+      </div>
+    </section>
+  );
+}
+
 function BagNotes({ status, notes, action }: { status: BagStatus; notes: string | null; action?: BagAction }) {
   const { target: heading, requestedStage } = useStageFocus(status);
   if (status === "none") return null;
 
   return (
     <section className="bag-notes" aria-labelledby="bag-notes-title">
-      <h2 id="bag-notes-title" ref={heading} tabIndex={-1}>Notas de la bolsa</h2>
+      <h2 id="bag-notes-title" className="bag-source" ref={heading} tabIndex={-1}>De la bolsa</h2>
       {status === "revealed" ? (
-        <>
-          <p className="bag-profile">{notes}</p>
-          <p className="hint">El perfil publicado por el tostador para este café.</p>
-        </>
+        <p className="bag-profile">{notes}</p>
       ) : action ? (
         <>
-          <p className="hint">Compará primero lo que sintió la mesa. Cuando quieras, mostrá las notas del tostador.</p>
           <button className="primary" type="button" disabled={action.pending} onClick={() => {
             requestedStage.current = "revealed";
             action.onReveal();
           }}>{action.pending ? "Mostrando…" : "Mostrar notas de la bolsa"}</button>
           {action.error && <p className="error" role="alert">{action.error}</p>}
         </>
-      ) : <p className="hint">El anfitrión mostrará las notas de la bolsa.</p>}
+      ) : <p className="hint">A la espera del anfitrión.</p>}
     </section>
   );
 }
 
-export function RevealDetails({ result, bagStatus, bagAction, simulated = 0 }: {
-  result: Result; bagStatus: BagStatus; bagAction?: BagAction; simulated?: number;
+export function RevealDetails({ result, bagStatus, bagAction, sharePath, simulated = 0 }: {
+  result: Result; bagStatus: BagStatus; bagAction?: BagAction; sharePath: string; simulated?: number;
 }) {
-  const { ballots, body, bodyCounts, coffee, flavors } = result;
+  const { ballots, bodyCounts, coffee, flavors, viewerPrediction } = result;
   const unvoted = flavors.filter(({ count }) => count === 0);
   return (
     <div className="result-details content-width">
-      <p className="hint count-caption">El recuento muestra personas por ficha. Cada una podía marcar hasta dos.</p>
-      <BagNotes status={bagStatus} notes={coffee.roasterNotes} action={bagAction} />
+      {(viewerPrediction || bagStatus !== "none") && (
+        <div className="result-context" data-paired={Boolean(viewerPrediction) && bagStatus !== "none"}>
+          <PredictionPanel result={result} />
+          <BagNotes status={bagStatus} notes={coffee.roasterNotes} action={bagAction} />
+        </div>
+      )}
+      <ResultShare result={result} bagStatus={bagStatus} path={sharePath} simulated={simulated} />
       <section className="coffee-details" aria-label="El café de la ronda">
         <dl>
           <div><dt>Café u origen</dt><dd>{coffee.origin}</dd></div>
@@ -88,7 +116,6 @@ export function RevealDetails({ result, bagStatus, bagAction, simulated = 0 }: {
       <div className="result-tallies">
         <section>
           <h2>El cuerpo de la taza</h2>
-          <p className="hint">{body === "dividida" ? "La mesa quedó dividida" : "La mayoría sintió un café " + bodies[body].toLowerCase()}.</p>
           <ul className="tally">
             {(Object.keys(bodies) as (keyof typeof bodies)[]).map((value) => (
               <li key={value}>

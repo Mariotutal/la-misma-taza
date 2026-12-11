@@ -32,6 +32,11 @@ export type Result = {
   predictionOutcome: "correcta" | "incorrecta" | "sin-ganadora" | null;
 };
 
+export function leadingFlavors(flavors: Result["flavors"]) {
+  const top = flavors[0]?.count ?? 0;
+  return top ? flavors.filter(({ count }) => count === top) : [];
+}
+
 export type BagStatus = "none" | "hidden" | "revealed";
 export type BagState = { bagStatus: BagStatus; roasterNotes: string | null };
 
