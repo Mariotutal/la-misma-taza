@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Body, Method, Result } from "@/lib/tasting";
 
 type Reveal = { method: Method; body: Body | "dividida"; animate: boolean };
-export const rippleMs = { ligero: 800, dividida: 1250, "con-cuerpo": 1800 } as const;
+const rippleMs = { ligero: 800, dividida: 1250, "con-cuerpo": 1800 } as const;
 const rippleWidth = { ligero: 0.018, dividida: 0.043, "con-cuerpo": 0.072 };
 
 export function Cup({ result, animate = false }: { result?: Result; animate?: boolean }) {
@@ -14,6 +14,7 @@ export function Cup({ result, animate = false }: { result?: Result; animate?: bo
   const [ready, setReady] = useState(false);
   const method = result?.coffee.method;
   const body = result?.body;
+  const hasResult = Boolean(result);
 
   useEffect(() => {
     settings.current = method && body ? { method, body, animate } : null;
@@ -21,6 +22,10 @@ export function Cup({ result, animate = false }: { result?: Result; animate?: bo
   }, [method, body, animate]);
 
   useEffect(() => {
+    if (!hasResult) {
+      setReady(false);
+      return;
+    }
     const element = surface.current;
     if (!element) return;
     let cancelled = false;
@@ -109,6 +114,7 @@ export function Cup({ result, animate = false }: { result?: Result; animate?: bo
       let animation = 0;
       let started = 0;
       let previous: Reveal | null = null;
+      let presented = false;
 
       function render(time: number) {
         animation = 0;
@@ -139,6 +145,10 @@ export function Cup({ result, animate = false }: { result?: Result; animate?: bo
           }
         }
         renderer.render(scene, camera);
+        if (!presented) {
+          presented = true;
+          setReady(true);
+        }
         if (motion && elapsed < Math.max(510, duration * 1.39)) animation = requestAnimationFrame(render);
       }
 
@@ -161,7 +171,6 @@ export function Cup({ result, animate = false }: { result?: Result; animate?: bo
       preference.addEventListener("change", frame);
       redraw.current = frame;
       resize();
-      setReady(true);
 
       dispose = () => {
         observer.disconnect();
@@ -183,14 +192,15 @@ export function Cup({ result, animate = false }: { result?: Result; animate?: bo
     }).catch(() => { if (!cancelled) setReady(false); });
 
     return () => { cancelled = true; dispose?.(); };
-  }, []);
+  }, [hasResult]);
 
+  const showCanvas = hasResult && ready;
   return (
     <figure className={"cup-stage " + (method ?? "")} data-method={method ?? "neutral"} data-body={body}
-      data-renderer={ready ? "three" : "illustration"}>
+      data-renderer={showCanvas ? "three" : "illustration"}>
       <div className="stage-grid" aria-hidden="true" />
       <div ref={surface} className="three-surface" aria-hidden="true" />
-      {!ready && (
+      {!showCanvas && (
         <div className="cup-illustration" aria-hidden="true">
           <div className="saucer" />
           <div className="handle" />
