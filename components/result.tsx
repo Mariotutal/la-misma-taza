@@ -1,6 +1,7 @@
 import type { CSSProperties, Ref } from "react";
-import { bodies, methods, notes, type Result } from "@/lib/tasting";
+import { bodies, methods, notes, type BagStatus, type Result } from "@/lib/tasting";
 import { chipHeight, projectTablePoint, revealRanks, revealStartX } from "./table-layout";
+import { useStageFocus } from "./use-stage-focus";
 
 export function RevealSummary({ result, headingRef }: { result: Result; headingRef?: Ref<HTMLHeadingElement> }) {
   const { ballots, flavors, predictionOutcome, viewerPrediction } = result;
@@ -41,19 +42,43 @@ export function RevealCounts({ result }: { result: Result }) {
   );
 }
 
-export function RevealDetails({ result, simulated = 0 }: { result: Result; simulated?: number }) {
+export type BagAction = { onReveal: () => void; pending?: boolean; error?: string };
+
+function BagNotes({ status, notes, action }: { status: BagStatus; notes: string | null; action?: BagAction }) {
+  const { target: heading, requestedStage } = useStageFocus(status);
+  if (status === "none") return null;
+
+  return (
+    <section className="bag-notes" aria-labelledby="bag-notes-title">
+      <h2 id="bag-notes-title" ref={heading} tabIndex={-1}>Notas de la bolsa</h2>
+      {status === "revealed" ? (
+        <>
+          <p className="bag-profile">{notes}</p>
+          <p className="hint">El perfil publicado por el tostador para este café.</p>
+        </>
+      ) : action ? (
+        <>
+          <p className="hint">Compará primero lo que sintió la mesa. Cuando quieras, mostrá las notas del tostador.</p>
+          <button className="primary" type="button" disabled={action.pending} onClick={() => {
+            requestedStage.current = "revealed";
+            action.onReveal();
+          }}>{action.pending ? "Mostrando…" : "Mostrar notas de la bolsa"}</button>
+          {action.error && <p className="error" role="alert">{action.error}</p>}
+        </>
+      ) : <p className="hint">El anfitrión mostrará las notas de la bolsa.</p>}
+    </section>
+  );
+}
+
+export function RevealDetails({ result, bagStatus, bagAction, simulated = 0 }: {
+  result: Result; bagStatus: BagStatus; bagAction?: BagAction; simulated?: number;
+}) {
   const { ballots, body, bodyCounts, coffee, flavors } = result;
   const unvoted = flavors.filter(({ count }) => count === 0);
   return (
     <div className="result-details content-width">
       <p className="hint count-caption">El recuento muestra personas por ficha. Cada una podía marcar hasta dos.</p>
-      {coffee.roasterNotes && (
-        <section className="bag-notes" aria-labelledby="bag-notes-title">
-          <h2 id="bag-notes-title">Notas de la bolsa</h2>
-          <p>{coffee.roasterNotes}</p>
-          <p className="hint">El perfil publicado por el tostador para este café.</p>
-        </section>
-      )}
+      <BagNotes status={bagStatus} notes={coffee.roasterNotes} action={bagAction} />
       <section className="coffee-details" aria-label="El café de la ronda">
         <dl>
           <div><dt>Café u origen</dt><dd>{coffee.origin}</dd></div>

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { tally, type Coffee, type Note, type Picks, type Round } from "@/lib/tasting";
+import { tally, type BagState, type BagStatus, type Coffee, type Note, type Picks, type Round } from "@/lib/tasting";
 
 const cookieName = "taza_session";
 export const roundId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,7 +47,7 @@ export async function database<T>(path: string, body: unknown, returning = false
 
 type RawRound = {
   phase: "open" | "revealed"; voteCount: number; isHost: boolean; hasVoted: boolean;
-  coffee?: Coffee; ballots?: Picks[]; viewerPrediction?: Note | null;
+  bagStatus?: BagStatus; coffee?: Coffee; ballots?: Picks[]; viewerPrediction?: Note | null;
 };
 
 export async function readRound(id: string, token: string): Promise<Round | null> {
@@ -56,7 +56,14 @@ export async function readRound(id: string, token: string): Promise<Round | null
   const flags = { voteCount: raw.voteCount, isHost: raw.isHost, hasVoted: raw.hasVoted };
   if (raw.phase === "open") return { ...flags, phase: "open" };
   if (!raw.coffee || !raw.ballots) throw new Error("Incomplete revealed round");
-  return { ...flags, phase: "revealed", result: tally(raw.coffee, raw.ballots, raw.viewerPrediction ?? null) };
+  // The previous schema made all existing notes visible with the vote results.
+  const bagStatus = raw.bagStatus ?? (raw.coffee.roasterNotes ? "revealed" : "none");
+  const coffee = bagStatus === "revealed" ? raw.coffee : { ...raw.coffee, roasterNotes: null };
+  return { ...flags, phase: "revealed", bagStatus, result: tally(coffee, raw.ballots, raw.viewerPrediction ?? null) };
+}
+
+export function readBagState(id: string) {
+  return database<BagState | null>("rpc/taza_bag_state", { p_round: id });
 }
 
 const errors: Record<string, [number, string]> = {
@@ -65,6 +72,8 @@ const errors: Record<string, [number, string]> = {
   closed: [409, "La ronda ya cerró."],
   duplicate: [409, "Ya enviaste un voto para esta ronda."],
   empty: [409, "Necesitás al menos un voto para revelar."],
+  votes_hidden: [409, "Revelá los votos antes de mostrar las notas de la bolsa."],
+  no_bag_notes: [409, "Esta ronda no tiene notas de la bolsa."],
 };
 
 export function operationError(code: string) {
@@ -75,4 +84,23 @@ export function operationError(code: string) {
 export function unavailable(error: unknown) {
   console.error(error instanceof Error ? error.message : "Round request failed");
   return reply({ error: "La mesa no está disponible en este momento. Volvé a intentar." }, 503);
+}
+
+export async function revealRound(request: NextRequest, id: string, operation: "taza_reveal" | "taza_reveal_bag") {
+  if (!roundId.test(id)) return operationError("missing");
+  const session = sessionFor(request);
+  if (session.fresh) return operationError("forbidden");
+  const origin = request.headers.get("origin");
+  if (origin) {
+    const target = new URL(request.url);
+    // Next normalizes loopback addresses, while the browser sends the actual request host.
+    target.host = request.headers.get("host") ?? target.host;
+    if (origin !== target.origin) return operationError("forbidden");
+  }
+  try {
+    const result = await database<string>("rpc/" + operation, { p_round: id, p_session: session.value });
+    if (result !== "ok") return operationError(result);
+    const state = operation === "taza_reveal_bag" ? await readBagState(id) : await readRound(id, session.value);
+    return state ? reply(state) : operationError("missing");
+  } catch (error) { return unavailable(error); }
 }

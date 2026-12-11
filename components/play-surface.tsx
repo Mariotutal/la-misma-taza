@@ -1,15 +1,17 @@
 "use client";
 
 import type { CSSProperties, ReactNode, Ref } from "react";
-import type { Result } from "@/lib/tasting";
+import type { BagStatus, Result } from "@/lib/tasting";
 import { BallotForm, useBallot, type BallotActions } from "./ballot";
 import { TastingTable } from "./cup";
-import { RevealCounts, RevealDetails, RevealSummary } from "./result";
+import { RevealCounts, RevealDetails, RevealSummary, type BagAction } from "./result";
 import { poses, sceneMinimumWidth } from "./table-layout";
 
-export function PlaySurface({ play, result, heading, waiting, voteCount, simulated, after }: {
+export function PlaySurface({ play, result, bagStatus, bagAction, heading, waiting, voteCount, simulated, after }: {
   play?: BallotActions;
   result?: Result;
+  bagStatus: BagStatus;
+  bagAction?: BagAction;
   heading?: Ref<HTMLHeadingElement>;
   waiting?: ReactNode;
   voteCount?: number;
@@ -28,7 +30,7 @@ export function PlaySurface({ play, result, heading, waiting, voteCount, simulat
             <TastingTable stage={stage} voteCount={voteCount} result={result} />
             {result && <RevealCounts result={result} />}
           </div>
-          {result && <RevealDetails result={result} simulated={simulated} />}
+          {result && <RevealDetails result={result} bagStatus={bagStatus} bagAction={bagAction} simulated={simulated} />}
         </>
       )}
       {after}

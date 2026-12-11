@@ -19,7 +19,7 @@ const coffee: Coffee = {
   roasterNotes: "Mandarina, jazmín y miel.",
 };
 const storageKey = "taza-a-ejemplo";
-type ExampleState = { ballot: Ballot; revealed: boolean } | null;
+type ExampleState = { ballot: Ballot; revealed: boolean; bagRevealed: boolean } | null;
 
 export function ExampleRound() {
   const [state, setState] = useState<ExampleState>(null);
@@ -29,7 +29,11 @@ export function ExampleRound() {
     try {
       const stored = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
       const ballot = readBallot(stored?.ballot);
-      if (ballot) setState({ ballot, revealed: stored.revealed === true });
+      if (ballot) {
+        const revealed = stored.revealed === true;
+        const bagRevealed = revealed && (stored.bagRevealed === undefined || stored.bagRevealed === true);
+        setState({ ballot, revealed, bagRevealed });
+      }
     } catch { /* The example also works when browser storage is unavailable. */ }
   }, []);
 
@@ -42,18 +46,22 @@ export function ExampleRound() {
   }
 
   const ballots = state ? [...sample, state.ballot] : sample;
-  const result = state?.revealed ? tally(coffee, ballots, state.ballot.prediction) : undefined;
+  const result = state?.revealed
+    ? tally(state.bagRevealed ? coffee : { ...coffee, roasterNotes: null }, ballots, state.ballot.prediction)
+    : undefined;
   const stage = result ? "result" : state ? "waiting" : "open";
   const { target: heading, requestedStage } = useStageFocus(stage);
 
   return (
     <Shell example>
       <PlaySurface key={attempt} result={result} heading={heading} voteCount={ballots.length} simulated={sample.length}
+        bagStatus={state?.bagRevealed ? "revealed" : "hidden"}
+        bagAction={state?.revealed ? { onReveal: () => update({ ...state, bagRevealed: true }) } : undefined}
         play={state ? undefined : {
           pending: false,
           onVote: (ballot) => {
             requestedStage.current = "waiting";
-            update({ ballot, revealed: false });
+            update({ ballot, revealed: false, bagRevealed: false });
           },
         }}
         waiting={state && (
@@ -63,7 +71,7 @@ export function ExampleRound() {
             <button className="primary" onClick={() => {
               requestedStage.current = "result";
               update({ ...state, revealed: true });
-            }}>Revelar <span className="arrow" aria-hidden="true" /></button>
+            }}>Revelar votos <span className="arrow" aria-hidden="true" /></button>
           </header>
         )}
         after={result && (

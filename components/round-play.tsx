@@ -1,15 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { PlaySurface } from "./play-surface";
 import { Shell } from "./shell";
 import { useStageFocus } from "./use-stage-focus";
-import type { Ballot, Round } from "@/lib/tasting";
+import type { BagState, Ballot, Round } from "@/lib/tasting";
+
+type RoundOperation = "votes" | "reveal" | "reveal-bag";
+type RoundError = { operation: RoundOperation | "load"; message: string };
+type SyncPhase = "loading" | "open" | "bag" | "done";
 
 export function RoundPlay({ id }: { id: string }) {
   const endpoint = "/api/rounds/" + id;
   const [round, setRound] = useState<Round | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<RoundError | null>(null);
   const [offline, setOffline] = useState(false);
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -18,40 +23,62 @@ export function RoundPlay({ id }: { id: string }) {
   const [notice, setNotice] = useState("");
   const inFlight = useRef(false);
   const notFound = useRef(false);
-  const revealed = useRef(false);
-  const sawOpen = useRef(false);
+  const phase = useRef<SyncPhase>("loading");
   const closed = round?.phase === "revealed";
+  const pollComplete = round?.phase === "revealed" && round.bagStatus !== "hidden";
   const { target: heading, requestedStage } = useStageFocus(closed ? "result" : round?.hasVoted ? "waiting" : "open");
 
-  const apply = useCallback((next: Round) => {
-    if (next.phase === "open" && !revealed.current) sawOpen.current = true;
-    if (next.phase === "revealed" && !revealed.current) {
-      revealed.current = true;
-      if (sawOpen.current && requestedStage.current !== "result") {
+  useEffect(() => {
+    setInvite(new URL("/ronda/" + id, window.location.origin).href);
+  }, [id]);
+
+  const applyRound = useCallback((next: Round) => {
+    // Once votes are visible, only a bag update may change the result.
+    if (phase.current === "bag" || phase.current === "done") return;
+    if (next.phase === "revealed") {
+      if (phase.current === "open" && requestedStage.current !== "result") {
         // Transfer focus only if the element being replaced already had it.
         requestedStage.current = heading.current && document.activeElement === heading.current ? "result" : null;
-        setNotice("La cata fue revelada. Los resultados ya están disponibles.");
+        setNotice("Los votos ya están disponibles.");
       }
+      phase.current = next.bagStatus === "hidden" ? "bag" : "done";
+      setError((current) => current?.operation === "reveal" ? null : current);
+      setRound(next);
+      return;
     }
-    setRound((previous) => {
-      if (previous?.phase === "revealed") return previous;
-      if (previous && next.phase === "open") {
-        return { ...next, hasVoted: previous.hasVoted || next.hasVoted, voteCount: Math.max(previous.voteCount, next.voteCount) };
-      }
-      return next;
-    });
+    phase.current = "open";
+    if (next.hasVoted) setError((current) => current?.operation === "votes" ? null : current);
+    setRound((previous) => previous?.phase === "open" ? {
+      ...next, hasVoted: previous.hasVoted || next.hasVoted, voteCount: Math.max(previous.voteCount, next.voteCount),
+    } : next);
   }, [heading, requestedStage]);
 
+  const applyBag = useCallback((next: BagState) => {
+    if (phase.current !== "bag" || next.bagStatus !== "revealed") return;
+    phase.current = "done";
+    setRound((previous) => previous?.phase === "revealed" ? {
+      ...previous,
+      bagStatus: "revealed",
+      result: { ...previous.result, coffee: { ...previous.result.coffee, roasterNotes: next.roasterNotes } },
+    } : previous);
+    setError((current) => current?.operation === "reveal-bag" ? null : current);
+    setNotice("Las notas de la bolsa ya están disponibles.");
+  }, []);
+
   const poll = useCallback(async () => {
-    if (inFlight.current || revealed.current || notFound.current) return;
+    if (inFlight.current || phase.current === "done" || notFound.current) return;
     inFlight.current = true;
+    const waitingForBag = phase.current === "bag";
     try {
-      const response = await fetch(endpoint, { cache: "no-store" });
+      const response = await fetch(endpoint + (waitingForBag ? "?view=bag" : ""), { cache: "no-store" });
       if (response.status === 404) {
         notFound.current = true;
-        setError("Esta ronda no existe.");
+        setOffline(false);
+        setError({ operation: "load", message: "Esta ronda no existe." });
       } else if (response.ok) {
-        apply(await response.json());
+        const data = await response.json();
+        if (waitingForBag) applyBag(data);
+        else applyRound(data);
         setOffline(false);
       } else {
         setOffline(true);
@@ -61,10 +88,10 @@ export function RoundPlay({ id }: { id: string }) {
     } finally {
       inFlight.current = false;
     }
-  }, [apply, endpoint]);
+  }, [applyBag, applyRound, endpoint]);
 
   useEffect(() => {
-    if (closed) return;
+    if (pollComplete) return;
     const online = () => { void poll(); };
     const visible = () => { if (document.visibilityState === "visible") online(); };
     online();
@@ -76,12 +103,12 @@ export function RoundPlay({ id }: { id: string }) {
       window.removeEventListener("online", online);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [closed, poll]);
+  }, [pollComplete, poll]);
 
-  async function act(operation: "votes" | "reveal", ballot?: Ballot) {
-    requestedStage.current = operation === "reveal" ? "result" : "waiting";
+  async function act(operation: RoundOperation, ballot?: Ballot) {
+    if (operation !== "reveal-bag") requestedStage.current = operation === "reveal" ? "result" : "waiting";
     setPending(true);
-    setError("");
+    setError(null);
     setNotice("");
     try {
       const response = await fetch(endpoint + "/" + operation, {
@@ -89,16 +116,20 @@ export function RoundPlay({ id }: { id: string }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      if (operation === "reveal") apply(data);
-      else if (!revealed.current) {
+      setOffline(false);
+      if (operation === "reveal-bag") applyBag(data);
+      else if (operation === "reveal") applyRound(data);
+      else if (phase.current === "open") {
         setRound((previous) => previous?.phase === "open" ? { ...previous, hasVoted: true } : previous);
         setNotice("Tu voto quedó guardado.");
       }
     } catch (problem) {
-      requestedStage.current = null;
+      const votesVisible = phase.current === "bag" || phase.current === "done";
+      if ((operation === "reveal" && votesVisible) || (operation === "reveal-bag" && phase.current === "done")) return;
+      if (operation !== "reveal-bag") requestedStage.current = null;
       const message = problem instanceof Error ? problem.message : "No se pudo guardar. Volvé a intentar.";
-      setError(message);
-      if (revealed.current) setNotice(message);
+      setError({ operation, message });
+      if (votesVisible && operation === "votes") setNotice(message);
       void poll();
     } finally {
       setPending(false);
@@ -106,11 +137,9 @@ export function RoundPlay({ id }: { id: string }) {
   }
 
   async function copy() {
-    const url = window.location.origin + "/ronda/" + id;
-    setInvite(url);
     setNotice("");
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(invite);
       setCopied(true);
       setNotice("Enlace de invitación copiado.");
     } catch {
@@ -122,15 +151,20 @@ export function RoundPlay({ id }: { id: string }) {
   return (
     <Shell>
       <p className="sr-only" role="status" aria-atomic="true">{notice}</p>
-      {offline && round && <p className="connection content-width" role="status">Conexión interrumpida. Reintentando…</p>}
+      {offline && round && !pollComplete && <p className="connection content-width" role="status">Conexión interrumpida. Reintentando…</p>}
+      {round && error?.operation === "load" && <p className="connection content-width" role="alert">{error.message}</p>}
       <PlaySurface heading={heading} voteCount={round?.voteCount}
         result={round?.phase === "revealed" ? round.result : undefined}
+        bagStatus={round?.phase === "revealed" ? round.bagStatus : "none"}
+        bagAction={round?.phase === "revealed" && round.isHost ? {
+          onReveal: () => act("reveal-bag"), pending, error: error?.operation === "reveal-bag" ? error.message : undefined,
+        } : undefined}
         play={round?.phase === "open" && !round.isHost && !round.hasVoted ? {
-          onVote: (ballot) => act("votes", ballot), pending, error,
+          onVote: (ballot) => act("votes", ballot), pending, error: error?.operation === "votes" ? error.message : undefined,
         } : undefined}
         waiting={!round ? (
           <header className="waiting-head content-width" aria-live="polite">
-            <h1>{error || (offline ? "Reconectando con la mesa…" : "Abriendo la ronda…")}</h1>
+            <h1>{error?.message || (offline ? "Reconectando con la mesa…" : "Abriendo la ronda…")}</h1>
           </header>
         ) : (
           <header className="waiting-head content-width">
@@ -138,17 +172,23 @@ export function RoundPlay({ id }: { id: string }) {
             <p role="status" className="vote-count">{round.voteCount} {round.voteCount === 1 ? "voto recibido" : "votos recibidos"}</p>
             {round.isHost ? (
               <>
+                {invite && (
+                  <figure className="invite-qr">
+                    <QRCodeSVG value={invite} size={136} marginSize={4} aria-hidden="true" focusable="false" />
+                    <figcaption>Escaneá el código para entrar a la ronda.</figcaption>
+                  </figure>
+                )}
                 <div className="waiting-actions">
-                  <button className="secondary" onClick={copy}>{copied ? "Enlace copiado" : "Copiar enlace"}</button>
+                  <button className="secondary" disabled={!invite} onClick={copy}>{copied ? "Enlace copiado" : "Copiar enlace"}</button>
                   <button className="primary" disabled={!round.voteCount || pending} onClick={() => act("reveal")}>
-                    {pending ? "Revelando…" : "Revelar"} <span className="arrow" aria-hidden="true" />
+                    {pending ? "Revelando…" : "Revelar votos"} <span className="arrow" aria-hidden="true" />
                   </button>
                 </div>
                 {showLink && <input className="share-link" aria-label="Enlace de invitación" value={invite} readOnly
                   onFocus={(event) => event.target.select()} />}
-                {error && <p className="error" role="alert">{error}</p>}
+                {error?.operation === "reveal" && <p className="error" role="alert">{error.message}</p>}
               </>
-            ) : <p className="hint">El resultado va a aparecer acá cuando el anfitrión revele la taza.</p>}
+            ) : <p className="hint">El recuento va a aparecer acá cuando el anfitrión revele los votos.</p>}
           </header>
         )}
       />

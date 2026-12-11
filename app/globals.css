@@ -359,6 +359,8 @@ h2 { font-size: clamp(1.75rem, 3vw, 2.42rem); }
 .vote-count span { color: var(--muted); font-weight: 500; }
 .waiting-head > .primary, .waiting-actions { margin-top: 1.18rem; }
 .waiting-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; }
+.invite-qr { display: grid; justify-items: center; gap: .5rem; margin: 1.1rem auto 0; color: var(--muted); }
+.invite-qr svg { display: block; border-radius: .45rem; }
 .share-link { display: block; margin: .8rem auto 0; max-width: 31rem; }
 .waiting-head .error { margin-top: 1rem; }
 
@@ -389,8 +391,9 @@ h2 { font-size: clamp(1.75rem, 3vw, 2.42rem); }
 .count-caption { margin-bottom: 1.15rem; font-size: .9rem; }
 .bag-notes { border-top: 1px solid var(--line); padding-block: 1.25rem 1.5rem; }
 .bag-notes h2 { margin-bottom: .45rem; font-size: 1.1rem; color: var(--muted); }
-.bag-notes h2 + p { font: 400 clamp(1.35rem, 3.7vw, 2.15rem)/1.12 var(--display); overflow-wrap: anywhere; }
+.bag-profile { font: 400 clamp(1.35rem, 3.7vw, 2.15rem)/1.12 var(--display); overflow-wrap: anywhere; }
 .bag-notes .hint { margin-top: .45rem; }
+.bag-notes .primary, .bag-notes .error { margin-top: .75rem; }
 .coffee-details { border-block: 1px solid var(--line); padding-block: 1.1rem 1.25rem; }
 .coffee-details dl { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem 1.5rem; }
 .coffee-details dt { color: var(--muted); font-size: .88rem; font-weight: 650; }

@@ -32,11 +32,14 @@ export type Result = {
   predictionOutcome: "correcta" | "incorrecta" | "sin-ganadora" | null;
 };
 
+export type BagStatus = "none" | "hidden" | "revealed";
+export type BagState = { bagStatus: BagStatus; roasterNotes: string | null };
+
 export type Round = {
   voteCount: number;
   isHost: boolean;
   hasVoted: boolean;
-} & ({ phase: "open" } | { phase: "revealed"; result: Result });
+} & ({ phase: "open" } | { phase: "revealed"; bagStatus: BagStatus; result: Result });
 
 export function readCoffee(value: unknown): Coffee | null {
   if (!value || typeof value !== "object") return null;

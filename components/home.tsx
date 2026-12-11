@@ -36,6 +36,7 @@ export function Home({ initiallyCreating = false }: { initiallyCreating?: boolea
         body: JSON.stringify({
           origin: fields.get("origin"), method,
           methodDetail: fields.get("methodDetail"), roasterNotes: fields.get("roasterNotes"),
+          twoStageReveal: true,
         }),
       });
       const data = await response.json();
@@ -80,7 +81,7 @@ export function Home({ initiallyCreating = false }: { initiallyCreating?: boolea
                 Notas de la bolsa <span className="hint">(opcional)</span>
                 <textarea name="roasterNotes" placeholder="Ej. Mandarina, jazmín y miel" maxLength={240} rows={2} aria-describedby="notas-bolsa-ayuda" />
               </label>
-              <small className="hint field-help" id="notas-bolsa-ayuda">Copiá las notas que indica el tostador. Se muestran al revelar.</small>
+              <small className="hint field-help" id="notas-bolsa-ayuda">Copiá las notas que indica el tostador. Podés mostrarlas después de revelar los votos.</small>
             </div>
             {error && <p className="error" role="alert">{error}</p>}
             <div className="setup-actions">
