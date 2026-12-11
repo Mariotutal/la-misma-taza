@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T16:49:08.990Z",
+  "title": "Design System: Taza A",
+  "extensions": {
+    "colorMeta": {
+      "table": {
+        "role": "neutral",
+        "displayName": "Cobalto",
+        "canonical": "#141f54",
+        "tonalRamp": [
+          "oklch(15% 0.034 269.7)",
+          "oklch(27% 0.063 269.7)",
+          "oklch(38% 0.087 269.7)",
+          "oklch(50% 0.097 269.7)",
+          "oklch(61% 0.095 269.7)",
+          "oklch(73% 0.080 269.7)",
+          "oklch(85% 0.053 269.7)",
+          "oklch(95% 0.024 269.7)"
+        ]
+      },
+      "table-deep": {
+        "role": "neutral",
+        "displayName": "Azul profundo",
+        "canonical": "#111a46",
+        "tonalRamp": [
+          "oklch(15% 0.029 270.2)",
+          "oklch(27% 0.054 270.2)",
+          "oklch(38% 0.075 270.2)",
+          "oklch(50% 0.083 270.2)",
+          "oklch(61% 0.081 270.2)",
+          "oklch(73% 0.068 270.2)",
+          "oklch(85% 0.046 270.2)",
+          "oklch(95% 0.021 270.2)"
+        ]
+      },
+      "tray": {
+        "role": "neutral",
+        "displayName": "Bandeja",
+        "canonical": "#202c65",
+        "tonalRamp": [
+          "oklch(15% 0.035 270.7)",
+          "oklch(27% 0.066 270.7)",
+          "oklch(38% 0.091 270.7)",
+          "oklch(50% 0.101 270.7)",
+          "oklch(61% 0.099 270.7)",
+          "oklch(73% 0.083 270.7)",
+          "oklch(85% 0.056 270.7)",
+          "oklch(95% 0.025 270.7)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Pista",
+        "canonical": "#25336e",
+        "tonalRamp": [
+          "oklch(15% 0.036 270.1)",
+          "oklch(27% 0.067 270.1)",
+          "oklch(38% 0.093 270.1)",
+          "oklch(50% 0.104 270.1)",
+          "oklch(61% 0.101 270.1)",
+          "oklch(73% 0.085 270.1)",
+          "oklch(85% 0.057 270.1)",
+          "oklch(95% 0.026 270.1)"
+        ]
+      },
+      "ceramic": {
+        "role": "neutral",
+        "displayName": "Cerámica",
+        "canonical": "#f5f4ee",
+        "tonalRamp": [
+          "oklch(15% 0.003 98.9)",
+          "oklch(27% 0.005 98.9)",
+          "oklch(38% 0.007 98.9)",
+          "oklch(50% 0.008 98.9)",
+          "oklch(61% 0.008 98.9)",
+          "oklch(73% 0.007 98.9)",
+          "oklch(85% 0.004 98.9)",
+          "oklch(95% 0.002 98.9)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Neblina",
+        "canonical": "#bac5ec",
+        "tonalRamp": [
+          "oklch(15% 0.020 272.8)",
+          "oklch(27% 0.036 272.8)",
+          "oklch(38% 0.051 272.8)",
+          "oklch(50% 0.056 272.8)",
+          "oklch(61% 0.055 272.8)",
+          "oklch(73% 0.046 272.8)",
+          "oklch(85% 0.031 272.8)",
+          "oklch(95% 0.014 272.8)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Guía",
+        "canonical": "#6574a98c",
+        "tonalRamp": [
+          "oklch(15% 0.029 271.4 / 0.549)",
+          "oklch(27% 0.055 271.4 / 0.549)",
+          "oklch(38% 0.076 271.4 / 0.549)",
+          "oklch(50% 0.084 271.4 / 0.549)",
+          "oklch(61% 0.082 271.4 / 0.549)",
+          "oklch(73% 0.069 271.4 / 0.549)",
+          "oklch(85% 0.046 271.4 / 0.549)",
+          "oklch(95% 0.021 271.4 / 0.549)"
+        ]
+      },
+      "tangerine": {
+        "role": "primary",
+        "displayName": "Mandarina",
+        "canonical": "#ff9d52",
+        "tonalRamp": [
+          "oklch(15% 0.050 55.8)",
+          "oklch(27% 0.090 55.8)",
+          "oklch(38% 0.125 55.8)",
+          "oklch(50% 0.147 55.8)",
+          "oklch(61% 0.144 55.8)",
+          "oklch(73% 0.120 55.8)",
+          "oklch(85% 0.081 55.8)",
+          "oklch(95% 0.035 55.8)"
+        ]
+      },
+      "tangerine-lit": {
+        "role": "primary",
+        "displayName": "Mandarina iluminada",
+        "canonical": "#ffb67c",
+        "tonalRamp": [
+          "oklch(15% 0.039 58.9)",
+          "oklch(27% 0.073 58.9)",
+          "oklch(38% 0.101 58.9)",
+          "oklch(50% 0.113 58.9)",
+          "oklch(61% 0.110 58.9)",
+          "oklch(73% 0.092 58.9)",
+          "oklch(85% 0.062 58.9)",
+          "oklch(95% 0.028 58.9)"
+        ]
+      },
+      "on-action": {
+        "role": "primary",
+        "displayName": "Tinta sobre mandarina",
+        "canonical": "#221731",
+        "tonalRamp": [
+          "oklch(15% 0.018 302.1)",
+          "oklch(27% 0.033 302.1)",
+          "oklch(38% 0.045 302.1)",
+          "oklch(50% 0.050 302.1)",
+          "oklch(61% 0.049 302.1)",
+          "oklch(73% 0.041 302.1)",
+          "oklch(85% 0.028 302.1)",
+          "oklch(95% 0.013 302.1)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Durazno",
+        "canonical": "#ffd19e",
+        "tonalRamp": [
+          "oklch(15% 0.029 69.3)",
+          "oklch(27% 0.054 69.3)",
+          "oklch(38% 0.075 69.3)",
+          "oklch(50% 0.084 69.3)",
+          "oklch(61% 0.082 69.3)",
+          "oklch(73% 0.069 69.3)",
+          "oklch(85% 0.046 69.3)",
+          "oklch(95% 0.021 69.3)"
+        ]
+      },
+      "cacao": {
+        "role": "secondary",
+        "displayName": "Cacao",
+        "canonical": "#e0a485",
+        "tonalRamp": [
+          "oklch(15% 0.029 48.4)",
+          "oklch(27% 0.054 48.4)",
+          "oklch(38% 0.075 48.4)",
+          "oklch(50% 0.083 48.4)",
+          "oklch(61% 0.082 48.4)",
+          "oklch(73% 0.068 48.4)",
+          "oklch(85% 0.046 48.4)",
+          "oklch(95% 0.021 48.4)"
+        ]
+      },
+      "naranja": {
+        "role": "secondary",
+        "displayName": "Naranja",
+        "canonical": "#ff9d53",
+        "tonalRamp": [
+          "oklch(15% 0.050 55.5)",
+          "oklch(27% 0.090 55.5)",
+          "oklch(38% 0.125 55.5)",
+          "oklch(50% 0.147 55.5)",
+          "oklch(61% 0.144 55.5)",
+          "oklch(73% 0.120 55.5)",
+          "oklch(85% 0.081 55.5)",
+          "oklch(95% 0.035 55.5)"
+        ]
+      },
+      "caramelo": {
+        "role": "secondary",
+        "displayName": "Caramelo",
+        "canonical": "#e8bf78",
+        "tonalRamp": [
+          "oklch(15% 0.035 80.4)",
+          "oklch(27% 0.066 80.4)",
+          "oklch(38% 0.091 80.4)",
+          "oklch(50% 0.101 80.4)",
+          "oklch(61% 0.099 80.4)",
+          "oklch(73% 0.083 80.4)",
+          "oklch(85% 0.055 80.4)",
+          "oklch(95% 0.025 80.4)"
+        ]
+      },
+      "flores": {
+        "role": "secondary",
+        "displayName": "Flores",
+        "canonical": "#c9b9ed",
+        "tonalRamp": [
+          "oklch(15% 0.026 298.8)",
+          "oklch(27% 0.048 298.8)",
+          "oklch(38% 0.067 298.8)",
+          "oklch(50% 0.074 298.8)",
+          "oklch(61% 0.073 298.8)",
+          "oklch(73% 0.061 298.8)",
+          "oklch(85% 0.041 298.8)",
+          "oklch(95% 0.019 298.8)"
+        ]
+      },
+      "nuez": {
+        "role": "secondary",
+        "displayName": "Nuez",
+        "canonical": "#8dcaba",
+        "tonalRamp": [
+          "oklch(15% 0.023 176.3)",
+          "oklch(27% 0.043 176.3)",
+          "oklch(38% 0.060 176.3)",
+          "oklch(50% 0.067 176.3)",
+          "oklch(61% 0.065 176.3)",
+          "oklch(73% 0.055 176.3)",
+          "oklch(85% 0.037 176.3)",
+          "oklch(95% 0.017 176.3)"
+        ]
+      },
+      "miel": {
+        "role": "secondary",
+        "displayName": "Miel",
+        "canonical": "#efd889",
+        "tonalRamp": [
+          "oklch(15% 0.036 93.7)",
+          "oklch(27% 0.066 93.7)",
+          "oklch(38% 0.092 93.7)",
+          "oklch(50% 0.102 93.7)",
+          "oklch(61% 0.100 93.7)",
+          "oklch(73% 0.084 93.7)",
+          "oklch(85% 0.056 93.7)",
+          "oklch(95% 0.025 93.7)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Pregunta de inicio",
+        "purpose": "Titular que abre la mesa."
+      },
+      "heading": {
+        "displayName": "Titulares",
+        "purpose": "Preguntas de la papeleta y encabezados de ronda y resultado."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Instrucciones, etiquetas y datos de la ronda."
+      },
+      "action": {
+        "displayName": "Acción",
+        "purpose": "Botones y enlaces de acción."
+      },
+      "choice": {
+        "displayName": "Opción",
+        "purpose": "Respuestas de la papeleta y método de preparación."
+      },
+      "brand": {
+        "displayName": "Marca",
+        "purpose": "Enlace a la mesa de inicio."
+      }
+    },
+    "shadows": [
+      {
+        "name": "choice-selected",
+        "value": "0 0 0 2px var(--tray), 0 0 0 3px var(--ceramic)",
+        "purpose": "Dibuja el doble contorno de una opción seleccionada."
+      },
+      {
+        "name": "still-chip",
+        "value": "1px 2px #172955, 2px 4px 4px #0d153a70",
+        "purpose": "Conserva el canto y la sombra de contacto de la ficha sobre el tablero estático."
+      }
+    ],
+    "motion": [
+      {
+        "name": "settle",
+        "value": "760ms",
+        "purpose": "Límite de la transición de WebGL antes de fijar la pose final."
+      },
+      {
+        "name": "position-damping",
+        "value": "105ms",
+        "purpose": "Constante del acercamiento exponencial de la cámara y la posición de las fichas."
+      },
+      {
+        "name": "chip-turn-damping",
+        "value": "175ms",
+        "purpose": "Constante del giro exponencial de la ficha al revelarse."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "Aplica de inmediato la pose y la posición final con movimiento reducido."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "note-grid",
+        "value": "800px"
+      },
+      {
+        "name": "mobile",
+        "value": "600px"
+      },
+      {
+        "name": "compact",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hace avanzar la ronda.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Seguir<svg aria-hidden=\"true\" width=\"17\" height=\"16\" viewBox=\"0 0 17 16\" fill=\"none\"><path d=\"M0 8h16M10 2l6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg></button>",
+      "css": ".ds-primary { display: inline-flex; box-sizing: border-box; min-height: 3rem; justify-content: center; align-items: center; gap: .8rem; padding: .66rem 1.2rem; font: 730 1rem/1.2 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); text-align: center; border: 1px solid transparent; border-radius: .5rem; cursor: pointer; background: var(--tangerine, #ff9d52); color: var(--on-action, #221731); }\n.ds-primary:is(:hover, :active):not(:disabled) { background: var(--tangerine-lit, #ffb67c); }\n.ds-primary:focus-visible { outline: 2px solid #ffd19e; outline-offset: 4px; }\n.ds-primary:disabled { background: #394574; color: #d2d9f5; cursor: default; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ofrece una acción alternativa junto a la principal.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Copiar enlace</button>",
+      "css": ".ds-secondary { display: inline-flex; box-sizing: border-box; min-height: 3rem; justify-content: center; align-items: center; gap: .8rem; padding: .66rem 1.2rem; font: 730 1rem/1.2 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); text-align: center; border: 1px solid transparent; border-radius: .5rem; cursor: pointer; background: transparent; color: var(--ceramic, #f5f4ee); border-color: #8391c6; }\n.ds-secondary:is(:hover, :active) { background: #bdcbff12; }\n.ds-secondary:focus-visible { outline: 2px solid #ffd19e; outline-offset: 4px; }"
+    },
+    {
+      "name": "Acción de texto",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Presenta la acción alternativa de inicio como texto subrayado.",
+      "html": "<button type=\"button\" class=\"ds-text-action\">Crear una ronda</button>",
+      "css": ".ds-text-action { display: inline-flex; box-sizing: border-box; min-height: 3rem; justify-content: center; align-items: center; gap: .8rem; padding: .66rem 1.2rem; font: 730 1rem/1.2 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); text-align: center; border: 1px solid transparent; border-radius: .5rem; cursor: pointer; background: transparent; color: var(--ceramic, #f5f4ee); text-decoration: underline #b3bee59a; text-underline-offset: .27em; }\n.ds-text-action:is(:hover, :active):not(:disabled) { background: #bdcbff12; }\n.ds-text-action:focus-visible { outline: 2px solid #ffd19e; outline-offset: 4px; }\n.ds-text-action:disabled { color: var(--muted, #bac5ec); cursor: default; }"
+    },
+    {
+      "name": "Campo de preparación",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recoge los datos del café con una etiqueta visible.",
+      "html": "<label class=\"ds-field\">Origen del café<input name=\"origin\" placeholder=\"Ej. Apaneca, El Salvador\" required></label>",
+      "css": ".ds-field { display: block; color: var(--ceramic, #f5f4ee); font: 670 1rem/1.5 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); }\n.ds-field input { box-sizing: border-box; width: 100%; margin-top: .42rem; border: 1px solid #8290c1; border-radius: .45rem; background: var(--table-deep, #111a46); color: var(--ceramic, #f5f4ee); font: 400 1rem/1.5 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); padding: .72rem .85rem; }\n.ds-field input::placeholder { color: #aebbe7; }\n.ds-field input:focus-visible { outline: 2px solid #ffd19e; outline-offset: 4px; }"
+    },
+    {
+      "name": "Marca y regreso a inicio",
+      "kind": "nav",
+      "refersTo": "brand-link",
+      "description": "Acompaña la etiqueta de contexto en el borde superior.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"/\" aria-label=\"Taza A, inicio\"><span class=\"ds-brand-icon\" aria-hidden=\"true\"></span>Taza A</a><span class=\"ds-site-label\">Cata a ciegas</span></header>",
+      "css": ".ds-header { display: flex; min-height: 4.65rem; justify-content: space-between; align-items: center; gap: .8rem; border-bottom: 1px solid var(--line, #6574a98c); }\n.ds-brand { display: inline-flex; align-items: center; min-height: 44px; gap: .65rem; color: var(--ceramic, #f5f4ee); text-decoration: none; text-transform: uppercase; font: 700 2.06rem/.9 var(--display, \"Barlow Condensed\", \"Arial Narrow\", sans-serif); letter-spacing: .015em; }\n.ds-brand:is(:hover, :active) { color: var(--ceramic, #f5f4ee); }\n.ds-brand:focus-visible { outline: 2px solid #ffd19e; outline-offset: 4px; }\n.ds-brand-icon { box-sizing: border-box; width: 1.63rem; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #d2d9f6; border-radius: 50%; position: relative; }\n.ds-brand-icon::before { box-sizing: border-box; content: \"\"; width: 55%; aspect-ratio: 1; border: 2px solid var(--ceramic, #f5f4ee); border-radius: 50%; }\n.ds-brand-icon::after { content: \"\"; position: absolute; inset: 41% 2px auto auto; width: 4px; height: 4px; border-radius: 1px 3px 3px 1px; background: var(--tangerine, #ff9d52); }\n.ds-site-label { color: #dee4fd; font: 600 .84rem/1.5 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); }\n@media (max-width: 600px) { .ds-header { min-height: 3.65rem; } .ds-brand { font-size: 1.76rem; } .ds-brand-icon { width: 1.4rem; } .ds-site-label { font-size: .8rem; } }"
+    },
+    {
+      "name": "Progreso de la papeleta",
+      "kind": "custom",
+      "refersTo": "ballot-progress-current",
+      "description": "Sitúa las tres preguntas y resalta la pregunta activa.",
+      "html": "<ol class=\"ds-progress\" aria-label=\"Pasos de la votación\"><li data-passed=\"true\"><span>1</span>Notas</li><li aria-current=\"step\"><span>2</span>Cuerpo</li><li><span>3</span>Predicción</li></ol>",
+      "css": ".ds-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.55rem, 2vw, 1.15rem); margin: 0; padding: 0; list-style: none; font: 650 .92rem/1.5 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); }\n.ds-progress li { display: flex; align-items: center; gap: .5rem; border-bottom: 2px solid #6677b3; padding: .45rem 0 .65rem; color: #dae2ff; }\n.ds-progress li span { box-sizing: border-box; display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border: 1px solid #8795cc; border-radius: 50%; font-size: .75rem; font-variant-numeric: tabular-nums; }\n.ds-progress li[data-passed=\"true\"] { border-color: #c5cff9; }\n.ds-progress li[aria-current] { border-color: var(--tangerine, #ff9d52); color: var(--ceramic, #f5f4ee); }\n.ds-progress li[aria-current] span { background: var(--tangerine, #ff9d52); border-color: var(--tangerine, #ff9d52); color: var(--on-action, #221731); }\n@media (max-width: 600px) { .ds-progress { font-size: .83rem; } .ds-progress li { gap: .32rem; } .ds-progress li span { width: 1.25rem; height: 1.25rem; } }"
+    },
+    {
+      "name": "Opción de nota",
+      "kind": "chip",
+      "refersTo": "note-choice",
+      "description": "Hace visible el nombre, color y estado de selección de una nota.",
+      "html": "<button type=\"button\" class=\"ds-choice\" aria-pressed=\"true\" data-note=\"cacao\">Cacao</button>",
+      "css": ".ds-choice { display: flex; box-sizing: border-box; width: 100%; min-height: 3.05rem; padding: .51rem .6rem; justify-content: center; align-items: center; gap: .46rem; border-radius: .42rem; border: 1px solid #8392ca; background: #1b275f; color: var(--ceramic, #f5f4ee); text-align: center; font: 680 .92rem/1.5 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); cursor: pointer; }\n.ds-choice[data-note=\"cacao\"] { --note: #e0a485; }\n.ds-choice::before { content: \"\"; box-sizing: border-box; flex: none; width: .78rem; height: .78rem; background: var(--note); border: 1px solid #ffffff66; border-radius: 50%; box-shadow: inset 0 0 0 2px #3c315a3d; }\n.ds-choice:where(:hover:not(:disabled), :active:not(:disabled)) { background: #2e3e80; }\n.ds-choice[aria-pressed=\"true\"] { background: var(--ceramic, #f5f4ee); border-color: var(--ceramic, #f5f4ee); color: var(--on-action, #221731); box-shadow: 0 0 0 2px var(--tray, #202c65), 0 0 0 3px var(--ceramic, #f5f4ee); }\n.ds-choice:focus-visible { outline: 2px solid #ffd19e; outline-offset: 4px; }\n.ds-choice:disabled { background: transparent; color: #b1bce7; border-color: #6a79af; cursor: default; }\n@media (max-width: 600px) { .ds-choice { font-size: .88rem; } }\n@media (max-width: 360px) { .ds-choice { padding-inline: .2rem; gap: .27rem; } .ds-choice::before { width: .63rem; height: .63rem; } }"
+    },
+    {
+      "name": "Ficha de voto en la mesa estática",
+      "kind": "chip",
+      "refersTo": "vote-chip",
+      "description": "Muestra el canto y el aro de los votos colocados sobre la captura.",
+      "html": "<div class=\"ds-chip-preview\" aria-hidden=\"true\"><span class=\"ds-chip\"></span><span class=\"ds-chip\" data-note=\"cacao\"></span></div>",
+      "css": ".ds-chip-preview { display: flex; align-items: center; gap: .7rem; padding: .55rem; }\n.ds-chip { display: block; position: relative; box-sizing: border-box; width: 2.65rem; height: 1.65rem; border-radius: 50%; border: 1px solid #b5c5fb90; background: var(--note, #4d65b2); box-shadow: 1px 2px #172955, 2px 4px 4px #0d153a70; }\n.ds-chip[data-note=\"cacao\"] { --note: #e0a485; }\n.ds-chip::after { content: \"\"; position: absolute; inset: 19%; border: 1px solid #42446588; border-radius: inherit; }"
+    },
+    {
+      "name": "Recuento de notas",
+      "kind": "custom",
+      "refersTo": "tally-track",
+      "description": "Acompaña el nombre y el número de votos con una barra del color de la nota.",
+      "html": "<ul class=\"ds-tally\"><li data-note=\"cacao\"><span>Cacao</span><span class=\"ds-bar\" aria-hidden=\"true\"><span style=\"width:80%\"></span></span><span>4</span></li></ul>",
+      "css": ".ds-tally { margin: 0; padding: 0; color: var(--ceramic, #f5f4ee); list-style: none; font: 1rem/1.5 var(--body, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif); }\n.ds-tally li { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr) 2rem; gap: .7rem; align-items: center; min-height: 2.05rem; }\n.ds-tally li > :last-child { text-align: right; font-variant-numeric: tabular-nums; }\n.ds-tally [data-note=\"cacao\"] { --note: #e0a485; }\n.ds-bar { height: .45rem; background: var(--surface, #25336e); border-radius: 10px; }\n.ds-bar span { display: block; height: 100%; background: var(--note, #aebff3); border-radius: inherit; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Una mesa de cata nocturna, vista como el tablero de un juego",
+    "overview": "La taza de cerámica blanca mate y su platillo ocupan el foco de luz sobre un tablero de cobalto oscuro. Las guías concéntricas sitúan la taza y las fichas redondas en el mismo plano. El encuadre cambia con la ronda y se abre cuando llega el momento de ver los votos.\n\nLa interfaz acompaña la escena con títulos condensados, texto claro y acciones breves en voseo salvadoreño. Preguntas, controles, estados y resultados se leen y se operan en HTML.",
+    "keyCharacteristics": [
+      "Cobalto oscuro de borde a borde y mandarina en la acción que hace avanzar la ronda.",
+      "Luz cálida dirigida, relleno frío y sombras de contacto en la taza y las fichas.",
+      "Encuadres ortográficos por etapa e información de juego en HTML."
+    ],
+    "rules": [
+      {
+        "name": "The Mandarin Rule.",
+        "body": "Reservá la mandarina de la interfaz para la acción que hace avanzar la ronda y para señalar el paso actual. Usá blanco cerámica para marcar opciones elegidas.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do mantené la taza y las fichas en el mismo plano de luz, con las guías y el cobalto del tablero.",
+      "Do usá voseo en títulos y acciones de la ronda, con instrucciones como «Elegí hasta dos notas».",
+      "Do conservá las poses fijas con movimiento reducido y actualizá las capturas WebP si cambia su cámara o el tablero."
+    ],
+    "donts": [
+      "Don't pintés de mandarina las opciones seleccionadas de la papeleta. Usá el fondo cerámica y el doble contorno.",
+      "Don't pongás preguntas, controles ni recuentos dentro del canvas o de la captura. Mantenelos en HTML.",
+      "Don't dependás únicamente del color para comunicar una nota, una selección o un resultado. Incluí nombres, estados de selección y conteos."
+    ]
+  }
+}

@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BallotForm } from "./ballot";
-import { Cup } from "./cup";
-import { RevealResult } from "./result";
+import { PlaySurface } from "./play-surface";
 import { Shell } from "./shell";
 import { useStageFocus } from "./use-stage-focus";
 import { readBallot, tally, type Ballot, type Coffee, type Picks } from "@/lib/tasting";
@@ -25,7 +23,7 @@ type ExampleState = { ballot: Ballot; revealed: boolean } | null;
 
 export function ExampleRound() {
   const [state, setState] = useState<ExampleState>(null);
-  const [animateReveal, setAnimateReveal] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     try {
@@ -49,51 +47,36 @@ export function ExampleRound() {
   const { target: heading, requestedStage } = useStageFocus(stage);
 
   return (
-    <Shell>
-      <p className="sr-only" role="status" aria-atomic="true">
-        {stage === "waiting" ? ballots.length + " votos recibidos." : ""}
-      </p>
-      <div className="play-layout">
-        <Cup result={result} animate={animateReveal} />
-        <div className="play-content">
-          <p className="example-label">Ronda de ejemplo · votos simulados</p>
-          {result ? (
-            <>
-              <RevealResult result={result} animate={animateReveal} headingRef={heading} />
-              <div className="actions">
-                <button className="secondary" onClick={() => {
-                  requestedStage.current = "open";
-                  setAnimateReveal(false);
-                  update(null);
-                }}>Volver a probar</button>
-                <Link className="primary" href="/">Crear una ronda real</Link>
-              </div>
-            </>
-          ) : state ? (
-            <div className="state">
-              <p className="kicker">Tu voto está listo</p>
-              <h1 ref={heading} tabIndex={-1}>Tu voto se sumó a la mesa.</h1>
-              <p className="vote-count">{ballots.length} votos recibidos</p>
-              <div className="actions">
-                <button className="primary" onClick={() => {
-                  requestedStage.current = "result";
-                  setAnimateReveal(true);
-                  update({ ...state, revealed: true });
-                }}>Revelar</button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <h1 ref={heading} tabIndex={-1}>Probá la taza.</h1>
-              <p className="vote-count">Ya hay {sample.length} votos de ejemplo. El tuyo cambia el resultado.</p>
-              <BallotForm pending={false} onVote={(ballot) => {
-                requestedStage.current = "waiting";
-                update({ ballot, revealed: false });
-              }} />
-            </>
-          )}
-        </div>
-      </div>
+    <Shell example>
+      <PlaySurface key={attempt} result={result} heading={heading} voteCount={ballots.length} simulated={sample.length}
+        play={state ? undefined : {
+          pending: false,
+          onVote: (ballot) => {
+            requestedStage.current = "waiting";
+            update({ ballot, revealed: false });
+          },
+        }}
+        waiting={state && (
+          <header className="waiting-head content-width">
+            <h1 ref={heading} tabIndex={-1}>Tu voto está en la mesa.</h1>
+            <p className="vote-count" role="status">{ballots.length} votos recibidos <span>· {sample.length} simulados</span></p>
+            <button className="primary" onClick={() => {
+              requestedStage.current = "result";
+              update({ ...state, revealed: true });
+            }}>Revelar <span className="arrow" aria-hidden="true" /></button>
+          </header>
+        )}
+        after={result && (
+          <div className="result-actions content-width">
+            <button className="secondary" onClick={() => {
+              requestedStage.current = "open";
+              setAttempt((value) => value + 1);
+              update(null);
+            }}>Volver a probar</button>
+            <Link className="primary" href="/?crear=1">Crear una ronda real <span className="arrow" aria-hidden="true" /></Link>
+          </div>
+        )}
+      />
     </Shell>
   );
 }

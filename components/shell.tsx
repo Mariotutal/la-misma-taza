@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, example = false }: { children: React.ReactNode; example?: boolean }) {
   return (
     <div className="shell">
       <header className="site-header">
@@ -8,7 +8,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span className="brand-icon" aria-hidden="true" />
           <span>Taza A</span>
         </Link>
-        <p className="site-label">Cata a ciegas <span aria-hidden="true">/</span> El Salvador</p>
+        <span className="site-label">{example ? "Ronda de ejemplo" : "Cata a ciegas"}</span>
       </header>
       <main id="contenido">{children}</main>
     </div>

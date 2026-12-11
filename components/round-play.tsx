@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BallotForm } from "./ballot";
-import { Cup } from "./cup";
-import { RevealResult } from "./result";
+import { PlaySurface } from "./play-surface";
 import { Shell } from "./shell";
 import { useStageFocus } from "./use-stage-focus";
 import type { Ballot, Round } from "@/lib/tasting";
@@ -17,7 +15,6 @@ export function RoundPlay({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
   const [showLink, setShowLink] = useState(false);
   const [invite, setInvite] = useState("");
-  const [animateReveal, setAnimateReveal] = useState(false);
   const [notice, setNotice] = useState("");
   const inFlight = useRef(false);
   const notFound = useRef(false);
@@ -30,7 +27,6 @@ export function RoundPlay({ id }: { id: string }) {
     if (next.phase === "open" && !revealed.current) sawOpen.current = true;
     if (next.phase === "revealed" && !revealed.current) {
       revealed.current = true;
-      setAnimateReveal(sawOpen.current);
       if (sawOpen.current && requestedStage.current !== "result") {
         // Transfer focus only if the element being replaced already had it.
         requestedStage.current = heading.current && document.activeElement === heading.current ? "result" : null;
@@ -126,49 +122,36 @@ export function RoundPlay({ id }: { id: string }) {
   return (
     <Shell>
       <p className="sr-only" role="status" aria-atomic="true">{notice}</p>
-      <div className="play-layout">
-        <Cup result={round?.phase === "revealed" ? round.result : undefined} animate={animateReveal} />
-        <div className="play-content">
-          {!round ? (
-            <div className="state" aria-live="polite">
-              <p className="kicker">Taza A</p>
-              <h1>{error || (offline ? "Reconectando con la mesa…" : "Abriendo la ronda…")}</h1>
-            </div>
-          ) : round.phase === "revealed" ? (
-            <RevealResult result={round.result} animate={animateReveal} headingRef={heading} />
-          ) : (
-            <>
-              {offline && <p className="connection" role="status">Conexión interrumpida. Reintentando…</p>}
-              {round.isHost ? (
-                <div className="state">
-                  <p className="kicker">Anfitrión</p>
-                  <h1>La mesa está abierta.</h1>
-                  <p role="status" className="vote-count">{round.voteCount} {round.voteCount === 1 ? "voto recibido" : "votos recibidos"}</p>
-                  <div className="actions">
-                    <button className="secondary" onClick={copy}>{copied ? "Enlace copiado" : "Copiar enlace"}</button>
-                    <button className="primary" disabled={!round.voteCount || pending} onClick={() => act("reveal")}>
-                      {pending ? "Revelando…" : "Revelar"}
-                    </button>
-                  </div>
-                  {showLink && <input className="share-link" aria-label="Enlace de invitación" value={invite} readOnly onFocus={(event) => event.target.select()} />}
-                  {error && <p className="error" role="alert">{error}</p>}
+      {offline && round && <p className="connection content-width" role="status">Conexión interrumpida. Reintentando…</p>}
+      <PlaySurface heading={heading} voteCount={round?.voteCount}
+        result={round?.phase === "revealed" ? round.result : undefined}
+        play={round?.phase === "open" && !round.isHost && !round.hasVoted ? {
+          onVote: (ballot) => act("votes", ballot), pending, error,
+        } : undefined}
+        waiting={!round ? (
+          <header className="waiting-head content-width" aria-live="polite">
+            <h1>{error || (offline ? "Reconectando con la mesa…" : "Abriendo la ronda…")}</h1>
+          </header>
+        ) : (
+          <header className="waiting-head content-width">
+            <h1 ref={heading} tabIndex={-1}>{round.isHost ? "La mesa está abierta." : "Esperando la revelación."}</h1>
+            <p role="status" className="vote-count">{round.voteCount} {round.voteCount === 1 ? "voto recibido" : "votos recibidos"}</p>
+            {round.isHost ? (
+              <>
+                <div className="waiting-actions">
+                  <button className="secondary" onClick={copy}>{copied ? "Enlace copiado" : "Copiar enlace"}</button>
+                  <button className="primary" disabled={!round.voteCount || pending} onClick={() => act("reveal")}>
+                    {pending ? "Revelando…" : "Revelar"} <span className="arrow" aria-hidden="true" />
+                  </button>
                 </div>
-              ) : round.hasVoted ? (
-                <div className="state">
-                  <p className="kicker">Tu voto está listo</p>
-                  <h1 ref={heading} tabIndex={-1}>Esperando la revelación</h1>
-                  <p className="hint">El resultado aparecerá aquí cuando el anfitrión revele la taza.</p>
-                </div>
-              ) : (
-                <>
-                  <p className="kicker">Tu cata</p><h1>Probá la taza.</h1>
-                  <BallotForm onVote={(ballot) => act("votes", ballot)} pending={pending} error={error} />
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+                {showLink && <input className="share-link" aria-label="Enlace de invitación" value={invite} readOnly
+                  onFocus={(event) => event.target.select()} />}
+                {error && <p className="error" role="alert">{error}</p>}
+              </>
+            ) : <p className="hint">El resultado va a aparecer acá cuando el anfitrión revele la taza.</p>}
+          </header>
+        )}
+      />
     </Shell>
   );
 }
