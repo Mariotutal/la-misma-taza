@@ -1,68 +1,66 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import { bodies, methods, notes, type Result } from "@/lib/tasting";
+import { chipHeight, projectTablePoint, revealRanks, revealStartX } from "./table-layout";
 
 export function RevealSummary({ result, headingRef }: { result: Result; headingRef?: Ref<HTMLHeadingElement> }) {
   const { ballots, flavors, predictionOutcome, viewerPrediction } = result;
   const leaders = flavors.filter(({ count }) => count > 0 && count === flavors[0].count);
+  const winner = new Intl.ListFormat("es").format(leaders.map(({ note }) => notes[note]));
   return (
     <header className="reveal-head content-width">
-      <div className="reveal-title">
-        <h1 ref={headingRef} tabIndex={-1}>Así supo la taza.</h1>
-        <p className="hint">{ballots.length} {ballots.length === 1 ? "voto" : "votos"}</p>
-      </div>
-      <dl className="comparison">
-        {viewerPrediction && <div>
-          <dt>Tu predicción</dt>
-          <dd data-note={viewerPrediction}>{notes[viewerPrediction]}</dd>
-          <dd className="comparison-detail">{predictionOutcome === "correcta" ? "¡Acertaste!" : predictionOutcome === "incorrecta"
-            ? "La mesa eligió otra nota." : "No hubo una nota ganadora."}</dd>
-        </div>}
-        <div>
-          <dt>Lo que eligió la mesa</dt>
-          <dd data-note={leaders[0]?.note}>{leaders.length ? leaders.map(({ note }) => notes[note]).join(" · ") : "Sin nota ganadora"}</dd>
-          {leaders.length > 0 && <dd className="comparison-detail">
-            {leaders.length > 1 && "Empate · "}{leaders[0].count} {leaders[0].count === 1 ? "voto" : "votos"}{leaders.length > 1 && " por nota"}
-          </dd>}
-        </div>
-      </dl>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {predictionOutcome === "correcta" && "¡Acertaste! "}
+        {leaders.length === 0 ? "Nadie marcó una ficha." : (
+          <>
+            {leaders.length === 1 ? "La ficha más marcada fue " : "Hubo empate entre "}
+            <strong className="reveal-winner" data-note={leaders.length === 1 ? leaders[0].note : undefined}>{winner}</strong>.
+          </>
+        )}
+      </h1>
+      <p className="hint">
+        {ballots.length} {ballots.length === 1 ? "persona votó" : "personas votaron"}
+        {viewerPrediction && predictionOutcome !== "correcta" && " · Tu predicción: " + notes[viewerPrediction]}
+      </p>
     </header>
+  );
+}
+
+export function RevealCounts({ result }: { result: Result }) {
+  return (
+    <ul className="reveal-counts" aria-label="Recuento de notas de la mesa">
+      {revealRanks(result).map(({ note, count, z }) => {
+        const { y } = projectTablePoint("reveal", revealStartX, chipHeight, z);
+        return (
+          <li key={note} data-note={note} style={{ "--row-y": y } as CSSProperties}>
+            <span>{note === "empty" ? "Sin ficha" : notes[note]}</span>
+            <strong>{count}<span className="sr-only"> {count === 1 ? "persona" : "personas"}</span></strong>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 export function RevealDetails({ result, simulated = 0 }: { result: Result; simulated?: number }) {
   const { ballots, body, bodyCounts, coffee, flavors } = result;
-  const tasted = flavors.filter(({ count }) => count > 0);
   const unvoted = flavors.filter(({ count }) => count === 0);
   return (
     <div className="result-details content-width">
+      <p className="hint count-caption">El recuento muestra personas por ficha. Cada una podía marcar hasta dos.</p>
+      {coffee.roasterNotes && (
+        <section className="bag-notes" aria-labelledby="bag-notes-title">
+          <h2 id="bag-notes-title">Notas de la bolsa</h2>
+          <p>{coffee.roasterNotes}</p>
+          <p className="hint">El perfil publicado por el tostador para este café.</p>
+        </section>
+      )}
       <section className="coffee-details" aria-label="El café de la ronda">
         <dl>
-          <div><dt>Origen</dt><dd>{coffee.origin}</dd></div>
-          <div><dt>Método</dt><dd>{methods[coffee.method]}</dd></div>
-          {coffee.roasterNotes && <div><dt>Notas del tostador</dt><dd>{coffee.roasterNotes}</dd></div>}
+          <div><dt>Café u origen</dt><dd>{coffee.origin}</dd></div>
+          <div><dt>Método</dt><dd>{coffee.methodDetail || methods[coffee.method]}</dd></div>
         </dl>
       </section>
       <div className="result-tallies">
-        <section>
-          <h2>Notas más elegidas</h2>
-          {tasted.length ? (
-            <ul className="tally">
-              {tasted.map(({ note, count }) => (
-                <li key={note} data-note={note}>
-                  <span>{notes[note]}</span>
-                  <div className="bar" aria-hidden="true"><span style={{ width: (count / ballots.length * 100) + "%" }} /></div>
-                  <span>{count}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p>No hubo una nota ganadora.</p>}
-          {unvoted.length > 0 && (
-            <details className="unvoted">
-              <summary>Notas sin votos ({unvoted.length})</summary>
-              <p className="hint">{unvoted.map(({ note }) => notes[note]).join(" · ")}</p>
-            </details>
-          )}
-        </section>
         <section>
           <h2>El cuerpo de la taza</h2>
           <p className="hint">{body === "dividida" ? "La mesa quedó dividida" : "La mayoría sintió un café " + bodies[body].toLowerCase()}.</p>
@@ -76,6 +74,12 @@ export function RevealDetails({ result, simulated = 0 }: { result: Result; simul
             ))}
           </ul>
         </section>
+        {unvoted.length > 0 && (
+          <details className="unvoted">
+            <summary>Fichas que nadie marcó ({unvoted.length})</summary>
+            <p className="hint">{unvoted.map(({ note }) => notes[note]).join(" · ")}</p>
+          </details>
+        )}
       </div>
       <section className="tasters-section">
         <h2>Así lo sintió cada persona</h2>
@@ -85,7 +89,10 @@ export function RevealDetails({ result, simulated = 0 }: { result: Result; simul
               <strong>{simulated && index === simulated ? "Tu voto" : "Catador " + (index + 1)}
                 {index < simulated && <small>Simulado</small>}
               </strong>
-              <span>{ballot.notes.length ? ballot.notes.map((note) => notes[note]).join(" · ") : "Sin nota distinguida"}</span>
+              <div>
+                <p>{ballot.notes.length ? ballot.notes.map((note) => notes[note]).join(" · ") : "Sin fichas marcadas"}</p>
+                {ballot.otherNote && <p className="other-note-result">Otra nota · {ballot.otherNote}</p>}
+              </div>
               <span className="hint">{bodies[ballot.body]}</span>
             </li>
           ))}

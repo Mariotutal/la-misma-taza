@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource-variable/gabarito/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

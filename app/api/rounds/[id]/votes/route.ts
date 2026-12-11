@@ -12,7 +12,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   try {
     const result = await database<string>("rpc/taza_vote", {
       p_round: id, p_session: session.value,
-      p_notes: ballot.notes, p_body: ballot.body, p_prediction: ballot.prediction,
+      p_notes: ballot.notes, p_body: ballot.body, p_prediction: ballot.prediction, p_other_note: ballot.otherNote ?? null,
     });
     return result === "ok" ? reply({ hasVoted: true }) : operationError(result);
   } catch (error) { return unavailable(error); }

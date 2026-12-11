@@ -1,33 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { chipHeight, chipRadius, layoutVotes, minimumWidth, poses, type TableState } from "./table-layout";
+import { chipHeight, chipRadius, layoutVotes, poses, projectTablePoint, sceneMinimumWidth, type TableState } from "./table-layout";
 import type { mountTable } from "./table-scene";
 
 function StillVotes({ stage, voteCount, result }: TableState) {
   const chips = layoutVotes(stage, voteCount ?? 0, result);
   if (!chips.length) return null;
 
-  // Project the same chip positions with the static plate's orthographic camera.
-  const { eye, target, span } = poses[stage];
-  const dx = eye[0] - target[0];
-  const dy = eye[1] - target[1];
-  const dz = eye[2] - target[2];
-  const horizontal = Math.hypot(dx, dz);
-  const distance = Math.hypot(horizontal, dy);
-  const rightX = dz / horizontal;
-  const rightZ = -dx / horizontal;
-  const tilt = dy / distance;
   return (
-    <div className="still-votes" style={{ "--span": span, "--span-min": minimumWidth, "--tilt": tilt } as CSSProperties}>
+    <div className="still-votes" style={{ "--span": poses[stage].span, "--span-min": sceneMinimumWidth(stage) } as CSSProperties}>
       {chips.map(({ x, z, scale, note }, i) => {
-        const fromX = x - target[0];
-        const fromZ = z - target[2];
-        const fromY = chipHeight * scale - target[1];
+        const projected = projectTablePoint(stage, x, chipHeight * scale, z);
         return (
           <span key={i} data-note={note} className="still-chip" style={{
-            "--chip-x": fromX * rightX + fromZ * rightZ,
-            "--chip-y": fromX * tilt * rightZ + fromY * horizontal / distance - fromZ * tilt * rightX,
+            "--chip-x": projected.x,
+            "--chip-y": projected.y,
+            "--tilt": projected.tilt,
             "--chip-diameter": chipRadius * 2 * scale,
           } as CSSProperties} />
         );
@@ -36,16 +25,16 @@ function StillVotes({ stage, voteCount, result }: TableState) {
   );
 }
 
-export function TastingTable({ stage, picks, prediction, voteCount, result }: TableState) {
+export function TastingTable({ stage, picks, prediction, bodyChoice, ballotExiting, voteCount, result }: TableState) {
   const surface = useRef<HTMLDivElement>(null);
   const controller = useRef<ReturnType<typeof mountTable> | null>(null);
   const settings = useRef<TableState>({ stage });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    settings.current = { stage, picks, prediction, voteCount, result };
+    settings.current = { stage, picks, prediction, bodyChoice, ballotExiting, voteCount, result };
     controller.current?.update(settings.current);
-  }, [stage, picks, prediction, voteCount, result]);
+  }, [stage, picks, prediction, bodyChoice, ballotExiting, voteCount, result]);
 
   useEffect(() => {
     const element = surface.current;

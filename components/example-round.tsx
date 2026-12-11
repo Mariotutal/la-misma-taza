@@ -9,14 +9,14 @@ import { readBallot, tally, type Ballot, type Coffee, type Picks } from "@/lib/t
 
 const sample: Picks[] = [
   { notes: ["cacao", "naranja"], body: "ligero" },
-  { notes: ["cacao", "naranja"], body: "con-cuerpo" },
+  { notes: ["cacao", "frutal"], body: "con-cuerpo" },
   { notes: ["cacao", "flores"], body: "ligero" },
-  { notes: ["cacao"], body: "con-cuerpo" },
+  { notes: ["cacao", "tostado"], body: "con-cuerpo", otherNote: "Té negro" },
 ];
 const coffee: Coffee = {
   origin: "Finca Nube Clara · El Salvador (ficticia)",
   method: "filtrado",
-  roasterNotes: "Cacao, naranja y un final floral.",
+  roasterNotes: "Mandarina, jazmín y miel.",
 };
 const storageKey = "taza-a-ejemplo";
 type ExampleState = { ballot: Ballot; revealed: boolean } | null;

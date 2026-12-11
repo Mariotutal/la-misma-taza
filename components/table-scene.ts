@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { noteKeys, type Note } from "@/lib/tasting";
-import { chipHeight, chipRadius, layoutVotes, minimumWidth, poses, type TableStage, type TableState, type VoteChip } from "./table-layout";
+import { ballotChipScale, ballotMotion, boardNotes, bodyPositions, chipHeight, chipRadius, layoutVotes, notePositions, poses, sceneMinimumWidth, type TableStage, type TableState, type VoteChip } from "./table-layout";
 
 const noteColors: Record<Note, string> = {
   cacao: "#e0a485", naranja: "#ff9d53", caramelo: "#e8bf78",
-  flores: "#c9b9ed", nuez: "#8dcaba", miel: "#efd889",
+  flores: "#c9b9ed", nuez: "#8dcaba", miel: "#efd889", frutal: "#f5a9bd", tostado: "#cfa591",
 };
 
 function texture(size: number, paint: (ctx: CanvasRenderingContext2D, size: number) => void) {
@@ -123,6 +123,11 @@ function chipStamp(note: Note | "back" | "empty") {
         const a = i * Math.PI / 4;
         line([0, 0], [Math.cos(a) * 26, Math.sin(a) * 26]);
       }
+    } else if (note === "frutal") {
+      circle(-12, -4, 12);
+      circle(12, -4, 12);
+      circle(0, 17, 12);
+      line([0, -8], [5, -23], [17, -28]);
     } else if (note === "flores") {
       circle(0, 0, 5);
       for (let i = 0; i < 5; i++) {
@@ -144,6 +149,11 @@ function chipStamp(note: Note | "back" | "empty") {
       line([-18, -18], [16, -18], [25, -8], [25, 18], [-9, 18], [-18, 8], [-18, -18]);
       line([-18, -18], [-9, -8], [25, -8]);
       line([-9, -8], [-9, 18]);
+    } else if (note === "tostado") {
+      line([-25, 22], [-25, -8], [-17, -21], [0, -25], [17, -21], [25, -8], [25, 22], [-25, 22]);
+      line([-12, -12], [-15, -4]);
+      line([0, -14], [-3, -6]);
+      line([12, -12], [9, -4]);
     } else if (note === "miel") {
       const vertices = Array.from({ length: 7 }, (_, i) => [Math.cos(i * Math.PI / 3) * 26, Math.sin(i * Math.PI / 3) * 26]);
       line(...vertices);
@@ -250,7 +260,14 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
     const chip = makeChip();
     chip.tint(note);
     scene.add(chip.group);
-    return chip.group;
+    return { group: chip.group, order: boardNotes.indexOf(note) };
+  });
+  const bodyMarkers = Object.entries(bodyPositions).map(([body, [x, z, scale]]) => {
+    const { group } = makeChip();
+    group.position.set(x, chipHeight * scale, z);
+    group.scale.setScalar(scale);
+    scene.add(group);
+    return { body, group, scale };
   });
   const votes: ReturnType<typeof makeChip>[] = [];
   const prefs = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -265,6 +282,7 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
   let deadline = 0;
   let last = 0;
   let currentStage: TableStage | undefined;
+  let ballotStarted = 0;
   let ready = false;
   let lost = false;
 
@@ -284,7 +302,7 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
     target.lerp(look, amount);
     camera.lookAt(target);
     span = THREE.MathUtils.lerp(span, pose.span, amount);
-    const shownSpan = Math.max(span, minimumWidth / aspect);
+    const shownSpan = Math.max(span, sceneMinimumWidth(state.stage) / aspect);
     camera.left = -shownSpan * aspect / 2;
     camera.right = -camera.left;
     camera.top = shownSpan / 2;
@@ -295,13 +313,20 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
     cup.rotation.y = THREE.MathUtils.lerp(cup.rotation.y, state.stage === "reveal" ? -.78 : -.47, amount);
     guides.position.set(cup.position.x, 0, cup.position.z);
     guides.scale.setScalar(state.stage === "waiting" || state.stage === "reveal" ? .81 : 1);
-    const markerStage = state.stage === "home" || state.stage === "ballot";
-    markers.forEach((chip, i) => {
-      const angle = state.stage === "ballot" ? (i + .5) * Math.PI / 3 : .29 + i * (Math.PI - .58) / 5;
-      const selected = state.picks?.includes(noteKeys[i]) || state.prediction === noteKeys[i];
-      const radius = selected ? 2.13 : state.stage === "ballot" ? 2.79 : 2.83;
-      chip.visible = markerStage;
-      eye.set(Math.cos(angle) * radius, chipHeight, Math.sin(angle) * radius);
+    const animateBallot = state.stage === "ballot" && !prefs.matches;
+    const ballotElapsed = now - ballotStarted;
+    const ballotExiting = state.ballotExiting === true;
+    const chipScale = (index: number) => animateBallot ? ballotChipScale(ballotElapsed, index, ballotExiting) : 1;
+    const choosingBody = state.stage === "ballot" && state.bodyChoice !== undefined;
+    const markerStage = state.stage === "home" || (state.stage === "ballot" && !choosingBody);
+    markers.forEach(({ group: chip, order }, i) => {
+      const note = noteKeys[i];
+      const angle = .29 + i * (Math.PI - .58) / (markers.length - 1);
+      const [x, z] = state.stage === "ballot" ? notePositions[note] : [Math.cos(angle) * 2.83, Math.sin(angle) * 2.83];
+      const selected = state.picks?.includes(note) || state.prediction === note;
+      const scale = chipScale(order);
+      chip.visible = markerStage && scale > 0;
+      eye.set(x, chipHeight + (selected ? .27 : 0), z);
       if (!chip.userData.placed) {
         chip.position.copy(eye);
         chip.userData.placed = true;
@@ -309,6 +334,15 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
         chip.rotation.y = i * .26;
       }
       chip.position.lerp(eye, amount);
+      const lift = Math.max(0, (chip.position.y - chipHeight) / .27);
+      chip.scale.setScalar((1 + .07 * lift) * scale);
+    });
+    bodyMarkers.forEach(({ body, group, scale }, index) => {
+      const visibility = chipScale(index);
+      group.visible = choosingBody && visibility > 0;
+      group.scale.setScalar(scale * visibility);
+      const raised = body === state.bodyChoice ? .27 : 0;
+      group.position.y = THREE.MathUtils.lerp(group.position.y, chipHeight * scale + raised, amount);
     });
 
     const revealed = state.stage === "reveal";
@@ -346,7 +380,8 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
       ready = true;
       onReady(true);
     }
-    if (!snap) frame = requestAnimationFrame(render);
+    const ballotDuration = ballotExiting ? ballotMotion.exit : ballotMotion.enter + (boardNotes.length - 1) * ballotMotion.stagger;
+    if (!snap || (animateBallot && ballotElapsed < ballotDuration)) frame = requestAnimationFrame(render);
   }
 
   function redraw() {
@@ -377,9 +412,13 @@ export function mountTable(element: HTMLDivElement, onReady: (ready: boolean) =>
   resize();
   return {
     update(next: TableState) {
+      const now = performance.now();
+      if (next.stage === "ballot" && (state.stage !== "ballot" || next.ballotExiting !== state.ballotExiting)) {
+        ballotStarted = now;
+      }
       state = next;
       layout = layoutVotes(next.stage, next.voteCount ?? 0, next.result);
-      deadline = performance.now() + 760;
+      deadline = now + 760;
       redraw();
     },
     dispose() {
